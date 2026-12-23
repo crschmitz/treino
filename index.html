@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="color-scheme" content="dark">
+  <title>Treino A/B</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header id="hdr">
+    <button id="hdr-who" class="chip" data-act="switch" aria-label="Trocar pessoa"></button>
+    <span id="hdr-title">Treino</span>
+    <button class="chip" data-act="rir" aria-label="Guia de RIR">RIR ?</button>
+  </header>
+
+  <main id="view"></main>
+
+  <nav id="nav">
+    <button data-tab="home"><span>🏋️</span>Treino</button>
+    <button data-tab="history"><span>📈</span>Histórico</button>
+    <button data-tab="profile"><span>👤</span>Perfil</button>
+  </nav>
+
+  <div id="timer" class="sheet hidden" role="dialog" aria-label="Descanso">
+    <div class="t-label">Descanso</div>
+    <div class="t-time">01:15</div>
+    <div class="t-bar"><i></i></div>
+    <div class="t-btns">
+      <button data-t="60">60s</button><button data-t="75">75s</button><button data-t="90">90s</button><button data-t="+15">+15</button>
+    </div>
+    <button class="btn ghost t-skip">Pular / fechar</button>
+  </div>
+
+  <div id="sw" class="sheet hidden" role="dialog" aria-label="Cronômetro">
+    <div class="t-label">Prancha — série <b class="sw-n">1</b></div>
+    <div class="t-time sw-time">0</div>
+    <div class="sw-target muted">Meta: 30 a 45 s</div>
+    <button class="btn primary big sw-stop">Parar e salvar</button>
+    <button class="btn ghost sw-cancel">Cancelar</button>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <button class="modal-x" data-act="closeModal" aria-label="Fechar">✕</button>
+      <div class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <input type="file" id="file-photo" accept="image/*" capture="environment" hidden>
+  <input type="file" id="file-import" accept="application/json,.json" hidden>
+
+  <script src="seed.js" onerror="void 0"></script>
+  <script src="anim.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
