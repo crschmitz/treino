@@ -39,6 +39,19 @@ const CAT = {
   abdominal: { name: 'Abdominal supra', detail: 'Colchonete ou máquina (carga opcional)', type: 'reps', sets: 3, min: 15, max: 15 },
   sentar: { name: 'Sentar e levantar da cadeira', detail: 'Sem usar as mãos; carga opcional (halter no peito)', type: 'reps', sets: 3, min: 10, max: 15 },
   panturrilha: { name: 'Elevação de panturrilha', detail: 'Em pé, num degrau, apoiando as mãos', type: 'reps', sets: 3, min: 12, max: 15 },
+  // variações das fases 2 e 3
+  afundo: { name: 'Afundo com halteres', detail: 'Passada parada: faça as repetições de uma perna e troque', type: 'reps', sets: 3, min: 10, max: 12 },
+  tricepsFrances: { name: 'Tríceps francês com halter', detail: 'Sentado, um halter com as duas mãos atrás da cabeça', type: 'reps', sets: 3, min: 10, max: 12 },
+  pranchaLateral: { name: 'Prancha lateral', detail: 'Apoiado no antebraço; cada série = um lado de cada vez', type: 'time', sets: 3, min: 20, max: 30 },
+  crucifixo: { name: 'Crucifixo com halteres', detail: 'Deitado no banco reto', type: 'reps', sets: 3, min: 10, max: 12 },
+  stiff: { name: 'Stiff com halteres', detail: 'Quadril para trás, joelhos levemente dobrados', type: 'reps', sets: 3, min: 10, max: 12 },
+  roscaMartelo: { name: 'Rosca martelo', detail: 'Halteres com as palmas viradas para dentro', type: 'reps', sets: 3, min: 10, max: 12 },
+  elevPernas: { name: 'Elevação de pernas', detail: 'Deitado no colchonete (abdominal infra)', type: 'reps', sets: 3, min: 12, max: 15 },
+  goblet: { name: 'Agachamento goblet', detail: 'Um halter seguro na frente do peito', type: 'reps', sets: 3, min: 10, max: 12 },
+  tricepsTesta: { name: 'Tríceps testa', detail: 'Deitado no banco, barra W ou halteres', type: 'reps', sets: 3, min: 10, max: 12 },
+  deadbug: { name: 'Dead bug (inseto morto)', detail: 'Deitado: estenda braço e perna opostos, alternando (conte cada lado)', type: 'reps', sets: 3, min: 10, max: 12 },
+  roscaAlt: { name: 'Rosca alternada', detail: 'Halteres, um braço de cada vez (conte cada braço)', type: 'reps', sets: 3, min: 10, max: 12 },
+  bicicleta: { name: 'Abdominal bicicleta', detail: 'Cotovelo em direção ao joelho oposto (conte cada lado)', type: 'reps', sets: 3, min: 16, max: 20 },
 };
 const BASE_A = ['aqA', 'supino', 'puxada', 'legA', 'extensora', 'triceps', 'prancha'];
 const BASE_B = ['aqB', 'voador', 'remada', 'desenv', 'flexora', 'legB', 'rosca', 'abdominal'];
@@ -62,24 +75,47 @@ const INFO = {
   abdominal: ['Abdômen', ['Lombar no chão e queixo afastado do peito.', 'Suba só até tirar as escápulas do chão.', 'Solte o ar ao subir.']],
   sentar: ['Pernas, glúteos e equilíbrio', ['Pés na largura do quadril.', 'Incline o tronco à frente e levante sem usar as mãos.', 'Sente devagar, controlando a descida.']],
   panturrilha: ['Panturrilhas', ['Apoie as mãos numa parede ou barra.', 'Suba na ponta dos pés e segure 1 s.', 'Desça o calcanhar abaixo da linha do degrau.']],
+  afundo: ['Coxas (quadríceps) e glúteos', ['Passo largo: pé da frente inteiro no chão, o de trás na ponta.', 'Desça o joelho de trás em direção ao chão, tronco reto.', 'O joelho da frente não passa muito da ponta do pé.']],
+  tricepsFrances: ['Tríceps', ['Sentado com as costas apoiadas, abdômen firme.', 'Cotovelos apontando para cima, perto da cabeça.', 'Desça o halter atrás da cabeça devagar e estenda sem travar.']],
+  pranchaLateral: ['Abdômen (oblíquos) e core', ['Cotovelo embaixo do ombro, pés um sobre o outro.', 'Corpo reto: não deixe o quadril cair.', 'Se pesar, apoie o joelho de baixo no chão.']],
+  crucifixo: ['Peito', ['Cotovelos levemente dobrados o tempo todo.', 'Abra os braços até a linha do peito, sem passar disso.', 'Feche como se abraçasse uma árvore.']],
+  stiff: ['Parte de trás da coxa e glúteos', ['Joelhos levemente dobrados e coluna reta o tempo todo.', 'Leve o quadril para trás, halteres descendo rente às pernas.', 'Desça até sentir alongar atrás da coxa e volte apertando o glúteo.']],
+  roscaMartelo: ['Bíceps e antebraço', ['Palmas viradas para dentro, como quem segura um martelo.', 'Cotovelos parados ao lado do corpo.', 'Suba e desça sem balançar o tronco.']],
+  elevPernas: ['Abdômen (parte baixa)', ['Lombar colada no chão; mãos ao lado do corpo.', 'Suba as pernas juntas, quase retas.', 'Desça devagar sem encostar os pés no chão.']],
+  goblet: ['Coxas, glúteos e core', ['Halter colado no peito, cotovelos para baixo.', 'Pés um pouco mais abertos que o quadril, pontas levemente para fora.', 'Desça como se fosse sentar, peito aberto e calcanhar no chão.']],
+  tricepsTesta: ['Tríceps', ['Braços apontando para o teto, cotovelos parados.', 'Desça a barra em direção à testa, devagar.', 'Estenda sem abrir os cotovelos para os lados.']],
+  deadbug: ['Abdômen e core', ['Braços para o teto, joelhos dobrados a 90° no ar.', 'Estenda o braço e a perna opostos sem tirar a lombar do chão.', 'Volte e troque de lado, devagar.']],
+  roscaAlt: ['Bíceps', ['Um braço de cada vez, girando a palma para cima ao subir.', 'Cotovelo parado ao lado do corpo.', 'Desça devagar antes de subir o outro.']],
+  bicicleta: ['Abdômen (oblíquos)', ['Mãos atrás da cabeça, sem puxar o pescoço.', 'Leve o cotovelo em direção ao joelho oposto, estendendo a outra perna.', 'Alterne com calma, sem pressa.']],
 };
 
 /* fases do programa: o 1º mês é a Adaptação; depois a faixa de repetições cai e a carga sobe */
 const PHASES = [
   { n: 1, name: 'Adaptação', from: 1, to: 4, rest: '60–90 s', desc: 'Aprender os movimentos e achar as cargas: 3 × 12–15, terminando com 2–3 repetições de reserva.' },
-  { n: 2, name: 'Construção', from: 5, to: 8, rest: '90 s', desc: 'Carga maior e faixa de 3 × 10–12. Prancha 40–60 s e abdominal 15–20.' },
-  { n: 3, name: 'Força', from: 9, to: 12, rest: '90–120 s', desc: '4 × 8–10 nos exercícios principais (supino, puxada, leg press, remada, desenvolvimento) e 3 × 10–12 nos demais.' },
+  { n: 2, name: 'Construção', from: 5, to: 8, rest: '90 s', desc: 'Carga maior e faixa de 3 × 10–12. Os principais continuam; os acessórios mudam (afundo, tríceps francês, crucifixo, stiff, rosca martelo, prancha lateral, elevação de pernas).' },
+  { n: 3, name: 'Força', from: 9, to: 12, rest: '90–120 s', desc: '4 × 8–10 nos principais (supino, puxada, leg press, remada, desenvolvimento) e 3 × 10–12 nos demais. Acessórios novos: agachamento goblet, tríceps testa, dead bug, rosca alternada e abdominal bicicleta.' },
 ];
+// a cada fase, alguns acessórios do plano base são trocados (os principais ficam fixos para acompanhar a carga)
+const VARY = {
+  2: { extensora: 'afundo', triceps: 'tricepsFrances', prancha: 'pranchaLateral', voador: 'crucifixo', flexora: 'stiff', rosca: 'roscaMartelo', abdominal: 'elevPernas' },
+  3: { extensora: 'goblet', triceps: 'tricepsTesta', prancha: 'deadbug', rosca: 'roscaAlt', abdominal: 'bicicleta' },
+};
+const CORE = ['abdominal', 'elevPernas', 'bicicleta', 'deadbug', 'sentar', 'panturrilha'];
 const MAIN = ['supino', 'puxada', 'legA', 'legB', 'remada', 'desenv'];
 const phaseOf = (week) => PHASES.find((f) => week >= f.from && week <= f.to) || PHASES[PHASES.length - 1];
-function applyPhase(p, pe, phase) {
-  const def = exDef(pe.id), base = { sets: pe.sets, min: pe.min, max: pe.max };
-  if (p.auto === false || phase.n === 1 || def.type === 'warmup' || !CAT[pe.id]) return base;
-  if (def.type === 'time') return phase.n === 2 ? { sets: 3, min: 40, max: 60 } : { sets: 3, min: 45, max: 60 };
-  if (pe.id === 'abdominal') return { sets: 3, min: 15, max: 20 };
-  if (pe.id === 'sentar' || pe.id === 'panturrilha') return { sets: 3, min: 12, max: 15 };
-  if (phase.n === 3 && MAIN.includes(pe.id) && p.age <= 65) return { sets: 4, min: 8, max: 10 };
-  return { sets: 3, min: 10, max: 12 };
+function phaseEntry(p, pe0, phase) {
+  let id = pe0.id;
+  if (p.vary !== false && VARY[phase.n] && VARY[phase.n][id]) id = VARY[phase.n][id];
+  const def = exDef(id), swapped = id !== pe0.id;
+  let r = swapped ? { sets: def.sets, min: def.min, max: def.max } : { sets: pe0.sets, min: pe0.min, max: pe0.max };
+  if (p.auto !== false && phase.n > 1 && def.type !== 'warmup' && CAT[id]) {
+    if (id === 'prancha') r = phase.n === 2 ? { sets: 3, min: 40, max: 60 } : { sets: 3, min: 45, max: 60 };
+    else if (id === 'abdominal') r = { sets: 3, min: 15, max: 20 };
+    else if (def.type === 'time' || CORE.includes(id)) { /* mantém a faixa própria do exercício */ }
+    else if (phase.n === 3 && MAIN.includes(id) && p.age <= 65) r = { sets: 4, min: 8, max: 10 };
+    else r = { sets: 3, min: 10, max: 12 };
+  }
+  return { id, ...r, swapped, from: pe0.id };
 }
 const weekOfDay = (p, day) => { const st = stats(p); return st.first ? Math.floor(daysBetween(st.first, day) / 7) + 1 : 1; };
 
@@ -265,7 +301,7 @@ function buildDraft(p, w) {
   return {
     id: uid(), workout: w, start: Date.now(), phase: phase.n,
     items: p.plan[w].map((pe0) => {
-      const pe = { ...pe0, ...applyPhase(p, pe0, phase) };
+      const pe = phaseEntry(p, pe0, phase);
       const def = exDef(pe.id), last = lastItem(p.id, pe.id);
       const n = pe.sets || def.sets || 3, sets = [];
       for (let i = 0; i < n; i++) {
@@ -277,7 +313,7 @@ function buildDraft(p, w) {
         minutes: def.minutes, sets, easy: false,
         prev: last ? { date: last.date, sets: last.it.sets.map((s) => ({ load: s.load, reps: s.reps, done: s.done })), type: last.it.type } : null,
         up: earnedUp(last && last.it),
-        newRange: !!(last && def.type !== 'warmup' && +last.it.max > +pe.max),
+        newRange: !!(last && def.type !== 'warmup' && +last.it.max > +pe.max), swapped: pe.swapped,
       };
     }),
   };
@@ -441,7 +477,7 @@ function viewWorkout() {
         <button class="thumb" data-act="zoom" data-i="${i}" aria-label="Ver animação">${visual(it.id)}</button>
         <div class="ex-title"><h3>${i + 1}. ${esc(it.name)}</h3>${it.detail ? `<p class="muted small">${esc(it.detail)}</p>` : ''}<p class="target">${tgt}${allDone ? ' · ✓ feito' : ''}</p></div>
       </div>
-      ${upTxt}${it.newRange && !it.up ? `<div class="warn">Nova fase: agora a faixa é ${it.min}–${it.max}${it.type === 'time' ? ' s' : ''}. Aumente a carga para chegar no máximo a ${it.max} repetições com 2–3 de reserva.</div>` : ''}${prevTxt(it)}
+      ${it.swapped && !it.prev ? '<div class="warn" style="color:#bae6fd;background:#0c2433;border-color:#155e75">Exercício novo nesta fase: toque na figura para ver como fazer. Comece leve para achar a carga.</div>' : ''}${upTxt}${it.newRange && !it.up ? `<div class="warn">Nova fase: agora a faixa é ${it.min}–${it.max}${it.type === 'time' ? ' s' : ''}. Aumente a carga para chegar no máximo a ${it.max} repetições com 2–3 de reserva.</div>` : ''}${prevTxt(it)}
       <div class="sets">
         ${it.type === 'reps' ? '<div class="sets-h"><span>#</span><span>Carga (kg)</span><span>Repetições</span><span>✓</span></div>' : ''}
         ${it.type === 'time' ? '<div class="sets-h" style="grid-template-columns:22px 1fr 52px 52px"><span>#</span><span>Segundos</span><span>⏱</span><span>✓</span></div>' : ''}
@@ -479,12 +515,12 @@ function viewPlan() {
   const bar = Array.from({ length: 12 }, (_, k) => k + 1).map((n) =>
     `<button class="wb f${phaseOf(n).n} ${n === w ? 'sel' : ''} ${n === curW && st.first ? 'cur' : ''}" data-act="weekGo" data-w="${n}" aria-label="Semana ${n}">${n}</button>`).join('');
   const list = (W) => p.plan[W].map((pe0) => {
-    const def = exDef(pe0.id), v = applyPhase(p, pe0, ph), base = applyPhase(p, pe0, PHASES[0]);
-    const changed = v.sets !== base.sets || v.min !== base.min || v.max !== base.max;
+    const v = phaseEntry(p, pe0, ph), def = exDef(v.id), base = phaseEntry(p, pe0, PHASES[0]);
+    const changed = v.swapped || v.sets !== base.sets || v.min !== base.min || v.max !== base.max;
     const tgt = def.type === 'warmup' ? (def.minutes ? `${def.minutes} min` : `${v.sets} séries leves`)
       : `${v.sets} × ${v.min === v.max ? v.max : v.min + '–' + v.max}${def.type === 'time' ? ' s' : ''}`;
-    return `<button class="plx" data-act="zoomEx" data-id="${pe0.id}"><span class="mini">${visual(pe0.id)}</span>
-      <span class="grow"><b>${esc(def.name)}</b><small>${INFO[pe0.id] ? esc(INFO[pe0.id][0]) : esc(def.detail || '')}</small></span>
+    return `<button class="plx" data-act="zoomEx" data-id="${v.id}"><span class="mini">${visual(v.id)}</span>
+      <span class="grow"><b>${esc(def.name)}${v.swapped ? ' <span class="novo">novo</span>' : ''}</b><small>${v.swapped ? `no lugar de ${esc(exDef(v.from).name)}` : INFO[v.id] ? esc(INFO[v.id][0]) : esc(def.detail || '')}</small></span>
       <span class="tgt ${changed ? 'chg' : ''}">${tgt}</span></button>`;
   }).join('');
   const dates = st.first ? `${fmtDay(wStart)} a ${fmtDay(wEnd)}` : 'começa no seu 1º treino';
@@ -624,6 +660,9 @@ function viewProfile() {
     <h3 style="margin-top:12px">Progressão automática por fases</h3>
     <div class="seg">${[['1', 'Ligada'], ['0', 'Desligada']].map(([v, t]) => `<button class="${(p.auto !== false) === (v === '1') ? 'on' : ''}" data-act="autoPh" data-v="${v}">${t}</button>`).join('')}</div>
     <p class="muted small" style="margin-top:4px">Ligada: a partir da semana 5 o app muda séries e repetições sozinho (veja a aba Plano).</p>
+    <h3 style="margin-top:12px">Variar exercícios a cada 4 semanas</h3>
+    <div class="seg">${[['1', 'Ligado'], ['0', 'Desligado']].map(([v, t]) => `<button class="${(p.vary !== false) === (v === '1') ? 'on' : ''}" data-act="varyPh" data-v="${v}">${t}</button>`).join('')}</div>
+    <p class="muted small" style="margin-top:4px">Os principais (supino, puxada, leg press, remada, desenvolvimento) ficam; os acessórios trocam nas fases 2 e 3.</p>
     <h3 style="margin-top:12px">Passo dos botões de carga</h3>
     <div class="seg">${[1, 2, 2.5, 5].map((t) => `<button class="${p.step === t ? 'on' : ''}" data-act="step" data-t="${t}">${fmtNum(t)} kg</button>`).join('')}</div>
   </div>
@@ -633,7 +672,7 @@ function viewProfile() {
     <div>${rows || '<p class="muted small">Sem exercícios.</p>'}</div>
     <div class="row" style="margin-top:10px"><select id="addEx">${opts}</select><button class="btn sm" data-act="addEx">Adicionar</button></div>
     <div class="grid2" style="margin-top:8px"><button class="btn sm" data-act="newCustom">+ Exercício novo</button><button class="btn sm" data-act="resetPlan">Plano pela idade</button></div>
-    <p class="muted small" style="margin-top:8px">Mudanças valem a partir do próximo treino.</p>
+    <p class="muted small" style="margin-top:8px">Este é o plano da fase 1 (semanas 1–4). Nas fases 2 e 3 alguns acessórios trocam sozinhos: veja na aba Plano. Mudanças valem a partir do próximo treino.</p>
   </div>
 
   <div class="card"><h3>Backup</h3>
@@ -807,6 +846,7 @@ document.addEventListener('click', (e) => {
     case 'week': UI.week = Math.max(1, Math.min(12, (UI.week || 1) + +b.dataset.d)); render(); break;
     case 'weekGo': UI.week = +b.dataset.w; render(); break;
     case 'autoPh': p.auto = b.dataset.v === '1'; save(); render(); break;
+    case 'varyPh': p.vary = b.dataset.v === '1'; save(); render(); break;
     case 'photo': photoFor = b.dataset.id; $('#file-photo').click(); break;
     case 'rmPhoto': delete S.photos[b.dataset.id]; save(); closeModal(); render(); break;
     case 'finish': finishWorkout(); break;

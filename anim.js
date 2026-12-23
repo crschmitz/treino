@@ -63,7 +63,7 @@
   };
   // halter: cabo ao longo de um eixo e anilhas nas pontas
   function dumbbell(p, axis = 'z', len = 8) {
-    const o = (s) => (axis === 'z' ? [p[0], p[1], p[2] + s] : [p[0] + s, p[1], p[2]]);
+    const o = (s) => (axis === 'z' ? [p[0], p[1], p[2] + s] : axis === 'y' ? [p[0], p[1] + s, p[2]] : [p[0] + s, p[1], p[2]]);
     return [seg(o(-len), o(len), COL.acc, 3), disc(o(-len), 5, axis, COL.accD), disc(o(len), 5, axis, COL.accD)];
   }
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, ((a[2] || 0) + (b[2] || 0)) / 2];
@@ -217,6 +217,72 @@
       return { base, k: [{}, { ...shift(base, -9), ft: [100, 121] }], dur: 0.9, toe: [12, 2],
         eq: () => [box(80, 133, -24, 132, 140, 24, COL.eq)], view: '34' };
     })(),
+    /* ---- variações das fases 2 e 3 ---- */
+    afundo: { // passada parada com halteres
+      base: { head: [100, 24], sh: [100, 42], hip: [100, 84], el: [100, 64, 17], ha: [100, 86, 17],
+        knR: [114, 111, 9], ftR: [126, 138, 9], knL: [87, 112, -9], ftL: [74, 136, -9] },
+      k: [{}, { head: [100, 40], sh: [100, 58], hip: [100, 100], el: [100, 80, 17], ha: [100, 102, 17], knR: [123, 104, 9], knL: [90, 130, -9] }],
+      toe: [10, 1], dur: 1.3, fg: (p) => [...dumbbell(p.haR, 'z', 6), ...dumbbell(p.haL, 'z', 6)], view: '34',
+    },
+    tricepsFrances: { // sentado, um halter atrás da cabeça
+      base: { ...SEAT, el: [92, 24, 9], ha: [76, 42, 4] }, k: [{}, { ha: [91, 2, 4] }],
+      eq: () => chair(true), fg: (p) => dumbbell(mid(p.haR, p.haL), 'y', 7), view: '34',
+    },
+    pranchaLateral: { // apoiado no antebraço direito, ombros "empilhados"
+      base: { head: [36, 104, 0], shR: [52, 118, 0], shL: [52, 100, 0], elR: [54, 137, 4], haR: [74, 137, 8], elL: [74, 104, -2], haL: [98, 110, -2],
+        hipR: [105, 124, 0], hipL: [105, 114, 0], knR: [132, 131, 0], knL: [132, 124, 0], ftR: [160, 137, 0], ftL: [160, 130, 0] },
+      k: [{}, { hipR: [105, 128, 0], hipL: [105, 118, 0] }], dur: 1.6, toe: [2, 0],
+      eq: () => [box(24, 137, -22, 178, 139.6, 22, COL.mat)], view: 'lado',
+    },
+    crucifixo: { // deitado no banco, braços abrindo para os lados
+      base: { head: [40, 86], sh: [56, 90], hip: [110, 90], kn: [136, 84, 14], ft: [144, 138, 18], el: [60, 96, 36], ha: [60, 90, 50] },
+      k: [{}, { el: [58, 64, 20], ha: [58, 44, 9] }], toe: [9, 0],
+      eq: () => [box(30, 96, -13, 130, 103, 13, COL.pad), box(40, 103, -9, 46, 140, 9, COL.eqD), box(116, 103, -9, 122, 140, 9, COL.eqD)],
+      fg: (p) => [...dumbbell(p.haR, 'x', 6), ...dumbbell(p.haL, 'x', 6)], view: '34',
+    },
+    stiff: { // quadril para trás, tronco à frente, halteres descendo rente às pernas
+      base: { head: [100, 30], sh: [100, 48], hip: [100, 90], el: [102, 70, 16], ha: [103, 92, 13], kn: [101, 114], ft: [100, 138] },
+      k: [{}, { head: [132, 62], sh: [118, 70], hip: [86, 88], el: [118, 92, 15], ha: [118, 114, 12], kn: [100, 114] }], dur: 1.4,
+      fg: (p) => [...dumbbell(p.haR, 'z', 6), ...dumbbell(p.haL, 'z', 6)], view: '34',
+    },
+    roscaMartelo: {
+      base: { ...STAND, el: [100, 72, 15] }, k: [{ ha: [102, 94, 15] }, { ha: [117, 58, 15] }],
+      fg: (p) => [...dumbbell(p.haR, 'y', 6), ...dumbbell(p.haL, 'y', 6)], view: '34',
+    },
+    elevPernas: { // deitado, pernas sobem quase na vertical
+      base: { head: [40, 131], sh: [56, 133], hip: [100, 133], el: [76, 136, 15], ha: [96, 136, 14], kn: [126, 134, 6], ft: [152, 135, 6] },
+      k: [{}, { kn: [108, 105, 6], ft: [114, 78, 6] }], dur: 1.4,
+      eq: () => [box(24, 137, -22, 178, 139.6, 22, COL.mat)], view: '34',
+    },
+    goblet: { // agachamento com um halter no peito
+      base: { head: [100, 28], sh: [100, 46], hip: [100, 88], el: [106, 68, 12], ha: [114, 58, 4], kn: [102, 113, 14], ft: [100, 138, 14] },
+      k: [{}, { head: [108, 48], sh: [104, 66], hip: [86, 108], el: [110, 90, 12], ha: [118, 80, 4], kn: [112, 110, 15] }], dur: 1.4,
+      fg: (p) => dumbbell(mid(p.haR, p.haL), 'y', 8), view: '34',
+    },
+    tricepsTesta: { // deitado, barra desce em direção à testa
+      base: { head: [40, 86], sh: [56, 90], hip: [110, 90], kn: [136, 84, 14], ft: [144, 138, 18], el: [54, 62, 12], ha: [40, 74, 10] },
+      k: [{}, { ha: [56, 40, 10] }], toe: [9, 0],
+      eq: () => [box(30, 96, -13, 130, 103, 13, COL.pad), box(40, 103, -9, 46, 140, 9, COL.eqD), box(116, 103, -9, 122, 140, 9, COL.eqD)],
+      fg: (p) => [seg([p.haR[0], p.haR[1], -24], [p.haR[0], p.haR[1], 24], COL.eqL, 3), disc([p.haR[0], p.haR[1], -22], 7, 'z', COL.acc), disc([p.haR[0], p.haR[1], 22], 7, 'z', COL.acc)],
+      view: '34',
+    },
+    deadbug: { // braço e perna opostos se estendem, alternando
+      base: { head: [40, 131], sh: [56, 133], hip: [100, 133], el: [58, 112, 15], ha: [60, 92, 15], kn: [102, 108, 9], ft: [124, 108, 9] },
+      k: [{}, { elR: [44, 120, 15], haR: [32, 127, 15], knL: [124, 128, -9], ftL: [150, 131, -9] }, {},
+        { elL: [44, 120, -15], haL: [32, 127, -15], knR: [124, 128, 9], ftR: [150, 131, 9] }],
+      dur: 1.0, hold: 0.2, eq: () => [box(24, 137, -22, 178, 139.6, 22, COL.mat)], view: '34',
+    },
+    roscaAlt: { // um braço de cada vez
+      base: { ...STAND, el: [100, 72, 15], ha: [102, 94, 15] },
+      k: [{}, { haR: [117, 58, 15] }, {}, { haL: [117, 58, -15] }], dur: 0.9, hold: 0.15,
+      fg: (p) => [...dumbbell(p.haR, 'z', 6), ...dumbbell(p.haL, 'z', 6)], view: '34',
+    },
+    bicicleta: { // cotovelo em direção ao joelho oposto
+      base: { head: [56, 114], sh: [68, 122], hip: [100, 133], el: [62, 108, 22], ha: [50, 116, 6], kn: [118, 116, 8], ft: [140, 122, 8] },
+      k: [{ knR: [104, 104, 8], ftR: [124, 108, 8], knL: [128, 126, -8], ftL: [154, 128, -8], elL: [80, 108, -6] },
+        { knL: [104, 104, -8], ftL: [124, 108, -8], knR: [128, 126, 8], ftR: [154, 128, 8], elR: [80, 108, 6] }],
+      dur: 0.8, hold: 0.15, eq: () => [box(24, 137, -22, 178, 139.6, 22, COL.mat)], view: '34',
+    },
     gen: {
       base: { d: [100, 74] }, k: [{}, { d: [100, 64] }], noBody: true,
       fg: (p) => { const c = [p.d[0], p.d[1], 0]; return [seg([c[0], c[1], -24], [c[0], c[1], 24], COL.acc, 8), disc([c[0], c[1], -26], 16, 'z', COL.accD), disc([c[0], c[1], 26], 16, 'z', COL.accD)]; },
@@ -263,7 +329,7 @@
 
   /* ---------- corpo ---------- */
   function bodyPrims(p, cam) {
-    if (!p.sh) return [];
+    if (!p.shR) return [];
     const pr = [];
     const dR = cam(p.shR).d + cam(p.hipR).d, dL = cam(p.shL).d + cam(p.hipL).d;
     const cR = dR >= dL - 0.01 ? COL.near : COL.far, cL = dR >= dL - 0.01 ? COL.far : COL.near;
