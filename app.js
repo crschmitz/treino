@@ -43,6 +43,46 @@ const CAT = {
 const BASE_A = ['aqA', 'supino', 'puxada', 'legA', 'extensora', 'triceps', 'prancha'];
 const BASE_B = ['aqB', 'voador', 'remada', 'desenv', 'flexora', 'legB', 'rosca', 'abdominal'];
 
+/* músculos e dicas de execução (aparecem ao abrir a animação) */
+const INFO = {
+  aqA: ['Ombros (manguito rotador)', ['Cotovelos colados ao corpo, dobrados a 90°.', 'Gire os antebraços para fora, devagar, sem tirar o cotovelo do lugar.', 'Carga bem leve: é só aquecimento.']],
+  supino: ['Peito, ombros (frente) e tríceps', ['Pés firmes no chão e escápulas "encaixadas" no banco.', 'Desça até a linha do peito, cotovelos a uns 45° do corpo.', 'Empurre sem travar os cotovelos lá em cima.']],
+  puxada: ['Costas (dorsais) e bíceps', ['Pegada um pouco mais aberta que os ombros.', 'Puxe a barra até a parte de cima do peito, com o peito aberto.', 'Volte controlando, sem balançar o tronco.']],
+  legA: ['Coxas (quadríceps), glúteos e posteriores', ['Lombar e quadril sempre apoiados no banco.', 'Joelhos na direção dos pés; desça até uns 90°.', 'Não trave os joelhos no final da subida.']],
+  extensora: ['Coxas (quadríceps)', ['Joelho alinhado com o eixo da máquina.', 'Estenda sem travar e segure 1 s em cima.', 'Desça devagar, sem deixar o peso bater.']],
+  triceps: ['Tríceps', ['Cotovelos parados ao lado do corpo.', 'Estenda até o fim e, com a corda, abra as mãos embaixo.', 'Volte só até uns 90°.']],
+  prancha: ['Abdômen e core', ['Cotovelos embaixo dos ombros.', 'Corpo reto da cabeça aos pés: não deixe o quadril cair nem subir.', 'Respire normalmente e contraia o abdômen.']],
+  aqB: ['Ombros e quadril (mobilidade)', ['Círculos amplos com os braços, para a frente e para trás.', 'Eleve os joelhos alternando as pernas.', 'Ritmo leve, sem dor.']],
+  voador: ['Peito', ['Costas apoiadas e cotovelos levemente dobrados.', 'Feche os braços à frente do peito, sem bater os pesos.', 'Volte devagar até sentir alongar, sem passar da linha dos ombros.']],
+  remada: ['Costas e bíceps', ['Tronco ereto e peito aberto.', 'Puxe levando os cotovelos para trás, rente ao corpo.', 'Junte as escápulas no final e volte controlando.']],
+  desenv: ['Ombros e tríceps', ['Costas apoiadas no banco.', 'Comece com as mãos na altura das orelhas.', 'Empurre para cima sem arquear a lombar.']],
+  flexora: ['Parte de trás da coxa (posteriores)', ['Rolo logo acima do tornozelo, por trás.', 'Flexione puxando o calcanhar para baixo e para trás.', 'Volte devagar, sem deixar o peso bater.']],
+  legB: ['Glúteos e parte de trás da coxa', ['Pés mais altos ou mais afastados na plataforma.', 'Mesmo cuidado: lombar sempre apoiada.', 'Empurre com os calcanhares.']],
+  rosca: ['Bíceps', ['Cotovelos parados ao lado do corpo.', 'Suba sem balançar o tronco.', 'Desça até quase esticar os braços.']],
+  abdominal: ['Abdômen', ['Lombar no chão e queixo afastado do peito.', 'Suba só até tirar as escápulas do chão.', 'Solte o ar ao subir.']],
+  sentar: ['Pernas, glúteos e equilíbrio', ['Pés na largura do quadril.', 'Incline o tronco à frente e levante sem usar as mãos.', 'Sente devagar, controlando a descida.']],
+  panturrilha: ['Panturrilhas', ['Apoie as mãos numa parede ou barra.', 'Suba na ponta dos pés e segure 1 s.', 'Desça o calcanhar abaixo da linha do degrau.']],
+};
+
+/* fases do programa: o 1º mês é a Adaptação; depois a faixa de repetições cai e a carga sobe */
+const PHASES = [
+  { n: 1, name: 'Adaptação', from: 1, to: 4, rest: '60–90 s', desc: 'Aprender os movimentos e achar as cargas: 3 × 12–15, terminando com 2–3 repetições de reserva.' },
+  { n: 2, name: 'Construção', from: 5, to: 8, rest: '90 s', desc: 'Carga maior e faixa de 3 × 10–12. Prancha 40–60 s e abdominal 15–20.' },
+  { n: 3, name: 'Força', from: 9, to: 12, rest: '90–120 s', desc: '4 × 8–10 nos exercícios principais (supino, puxada, leg press, remada, desenvolvimento) e 3 × 10–12 nos demais.' },
+];
+const MAIN = ['supino', 'puxada', 'legA', 'legB', 'remada', 'desenv'];
+const phaseOf = (week) => PHASES.find((f) => week >= f.from && week <= f.to) || PHASES[PHASES.length - 1];
+function applyPhase(p, pe, phase) {
+  const def = exDef(pe.id), base = { sets: pe.sets, min: pe.min, max: pe.max };
+  if (p.auto === false || phase.n === 1 || def.type === 'warmup' || !CAT[pe.id]) return base;
+  if (def.type === 'time') return phase.n === 2 ? { sets: 3, min: 40, max: 60 } : { sets: 3, min: 45, max: 60 };
+  if (pe.id === 'abdominal') return { sets: 3, min: 15, max: 20 };
+  if (pe.id === 'sentar' || pe.id === 'panturrilha') return { sets: 3, min: 12, max: 15 };
+  if (phase.n === 3 && MAIN.includes(pe.id) && p.age <= 65) return { sets: 4, min: 8, max: 10 };
+  return { sets: 3, min: 10, max: 12 };
+}
+const weekOfDay = (p, day) => { const st = stats(p); return st.first ? Math.floor(daysBetween(st.first, day) / 7) + 1 : 1; };
+
 const RIR_TXT = 'Termine a série sentindo que ainda faria mais 2 ou 3 repetições com boa técnica, sem dor articular.';
 
 /* ---------- estado ---------- */
@@ -221,9 +261,11 @@ function visual(id, cls = 'thumb') {
 const draft = () => { const p = prof(); return p ? S.drafts[p.id] : null; };
 
 function buildDraft(p, w) {
+  const phase = phaseOf(weekOfDay(p, today()));
   return {
-    id: uid(), workout: w, start: Date.now(),
-    items: p.plan[w].map((pe) => {
+    id: uid(), workout: w, start: Date.now(), phase: phase.n,
+    items: p.plan[w].map((pe0) => {
+      const pe = { ...pe0, ...applyPhase(p, pe0, phase) };
       const def = exDef(pe.id), last = lastItem(p.id, pe.id);
       const n = pe.sets || def.sets || 3, sets = [];
       for (let i = 0; i < n; i++) {
@@ -235,6 +277,7 @@ function buildDraft(p, w) {
         minutes: def.minutes, sets, easy: false,
         prev: last ? { date: last.date, sets: last.it.sets.map((s) => ({ load: s.load, reps: s.reps, done: s.done })), type: last.it.type } : null,
         up: earnedUp(last && last.it),
+        newRange: !!(last && def.type !== 'warmup' && +last.it.max > +pe.max),
       };
     }),
   };
@@ -274,6 +317,7 @@ function go(tab) { UI.tab = tab; render(); }
 $('#nav').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
   let t = b.dataset.tab; if (t === 'home' && draft()) t = 'workout';
+  if (t === 'plan') UI.week = null;
   go(t); window.scrollTo(0, 0);
 });
 
@@ -283,9 +327,9 @@ function render() {
   if (!p) { $('#hdr-title').textContent = 'Treino A/B'; v.innerHTML = viewPick(); keepAwake(false); return; }
   $('#hdr-who').textContent = '👤 ' + firstName(p.name);
   if (UI.tab === 'workout' && !draft()) UI.tab = 'home';
-  const titles = { home: 'Treino', workout: 'Treino ' + (draft()?.workout || ''), history: 'Histórico', profile: 'Perfil', done: 'Treino concluído' };
+  const titles = { plan: 'Plano', home: 'Treino', workout: 'Treino ' + (draft()?.workout || ''), history: 'Histórico', profile: 'Perfil', done: 'Treino concluído' };
   $('#hdr-title').textContent = titles[UI.tab] || 'Treino';
-  v.innerHTML = UI.tab === 'workout' ? viewWorkout() : UI.tab === 'history' ? viewHistory() : UI.tab === 'profile' ? viewProfile() : UI.tab === 'done' ? viewDone() : viewHome();
+  v.innerHTML = UI.tab === 'plan' ? viewPlan() : UI.tab === 'workout' ? viewWorkout() : UI.tab === 'history' ? viewHistory() : UI.tab === 'profile' ? viewProfile() : UI.tab === 'done' ? viewDone() : viewHome();
   mountAnims(v);
   const navTab = UI.tab === 'workout' || UI.tab === 'done' ? 'home' : UI.tab;
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === navTab));
@@ -308,7 +352,8 @@ function viewHome() {
   const ss = sessionsOf(p.id), last = ss[ss.length - 1];
   const names = p.plan[next].map((pe) => esc(exDef(pe.id).name)).map((n) => `<li>${n}</li>`).join('');
   const other = next === 'A' ? 'B' : 'A';
-  const dayTxt = st.count ? `Dia ${Math.min(st.day, 99)} de 30 · Semana ${st.week} · ${st.count} treino${st.count > 1 ? 's' : ''}` : 'Primeiro treino: comece pelo A';
+  const wk = st.count ? weekOfDay(p, today()) : 1, ph = phaseOf(wk);
+  const dayTxt = (st.count ? `Semana ${wk} · ${st.count} treino${st.count > 1 ? 's' : ''}` : 'Primeiro treino: comece pelo A') + ` · Fase ${ph.n}: ${ph.name}`;
   const ups = p.plan[next].filter((pe) => { const l = lastItem(p.id, pe.id); return l && earnedUp(l.it); }).length;
   const seq = ss.slice(-9).map((s) => `<span class="tag ${s.workout}" title="${fmtDay(s.date)}">${s.workout}</span>`).join('');
   return `
@@ -317,7 +362,7 @@ function viewHome() {
       <div><div class="muted small">${dayTxt}</div><h2>${d ? `Treino ${next} em andamento` : `Próximo: Treino ${next}`}</h2></div>
       <div class="wbadge ${next}">${next}</div>
     </div>
-    <div class="progress"><i style="width:${Math.min(100, (st.day / 30) * 100)}%"></i></div>
+    <div class="progress" title="12 semanas"><i style="width:${Math.min(100, (st.day / 84) * 100)}%"></i></div>
     <ul class="exlist">${names}</ul>
     ${ups ? `<div class="up">⬆ ${ups} exercício${ups > 1 ? 's' : ''} com "Hora de aumentar a carga!"</div>` : ''}
     ${dl.tenis ? '<div class="warn">🎾 Hoje teve tênis: pegue mais leve nas pernas, ou deixe o treino para amanhã.</div>' : ''}
@@ -326,6 +371,7 @@ function viewHome() {
              <button class="btn ghost sm" data-act="discard">Descartar treino em andamento</button>`
           : `<button class="btn primary big" data-act="start" data-w="${next}">Começar treino ${next}</button>
              <button class="btn ghost sm" data-act="start" data-w="${other}">Fazer o treino ${other} hoje</button>`}
+      <button class="btn sm" data-act="tab" data-t="plan">👀 Ver os exercícios e as próximas semanas</button>
     </div>
   </div>
 
@@ -395,7 +441,7 @@ function viewWorkout() {
         <button class="thumb" data-act="zoom" data-i="${i}" aria-label="Ver animação">${visual(it.id)}</button>
         <div class="ex-title"><h3>${i + 1}. ${esc(it.name)}</h3>${it.detail ? `<p class="muted small">${esc(it.detail)}</p>` : ''}<p class="target">${tgt}${allDone ? ' · ✓ feito' : ''}</p></div>
       </div>
-      ${upTxt}${prevTxt(it)}
+      ${upTxt}${it.newRange && !it.up ? `<div class="warn">Nova fase: agora a faixa é ${it.min}–${it.max}${it.type === 'time' ? ' s' : ''}. Aumente a carga para chegar no máximo a ${it.max} repetições com 2–3 de reserva.</div>` : ''}${prevTxt(it)}
       <div class="sets">
         ${it.type === 'reps' ? '<div class="sets-h"><span>#</span><span>Carga (kg)</span><span>Repetições</span><span>✓</span></div>' : ''}
         ${it.type === 'time' ? '<div class="sets-h" style="grid-template-columns:22px 1fr 52px 52px"><span>#</span><span>Segundos</span><span>⏱</span><span>✓</span></div>' : ''}
@@ -404,8 +450,10 @@ function viewWorkout() {
       ${it.type !== 'warmup' ? `<label class="easy"><input type="checkbox" data-act="easy" data-i="${i}" ${it.easy ? 'checked' : ''}> Sobrou fôlego / boa técnica</label>` : ''}
     </section>`;
   }).join('');
-  return `<div class="wk-head">
-      <div><div class="muted small">Início ${new Date(d.start).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · <span id="elapsed"></span></div>
+  const ph = PHASES.find((f) => f.n === d.phase);
+  return `<button class="btn sm" data-act="leave" style="margin-bottom:10px">← Sair (o treino fica salvo)</button>
+    <div class="wk-head">
+      <div><div class="muted small">${ph ? `Fase ${ph.n}: ${ph.name} · ` : ''}Início ${new Date(d.start).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · <span id="elapsed"></span></div>
       <b>${done} de ${total} séries</b></div>
       <div class="wbadge ${d.workout}" style="width:44px;height:44px;font-size:22px">${d.workout}</div>
     </div>
@@ -415,6 +463,49 @@ function viewWorkout() {
     <p class="muted small" style="text-align:center;margin:10px 0 20px">Descanso entre séries: ${p.rest || 75} s (muda no timer ou no Perfil)</p>`;
 }
 setInterval(() => { const el = $('#elapsed'), d = draft(); if (el && d) el.textContent = Math.floor((Date.now() - d.start) / 60000) + ' min'; }, 1000);
+
+function viewPlan() {
+  const p = prof(), st = stats(p), curW = st.first ? weekOfDay(p, today()) : 1;
+  if (!UI.week) UI.week = Math.min(12, curW);
+  const w = UI.week, ph = phaseOf(w);
+  const start = st.first || today(), wStart = addDays(start, (w - 1) * 7), wEnd = addDays(wStart, 6);
+  const pattern = w % 2 ? ['A', 'B', 'A'] : ['B', 'A', 'B'];
+  const done = sessionsOf(p.id).filter((s) => s.date >= wStart && s.date <= wEnd);
+  const chips = pattern.map((x, k) => {
+    const s = done[k];
+    return s ? `<div class="wkd ok"><span class="tag ${s.workout}">${s.workout}</span><small>✓ ${fmtDayW(s.date)}</small></div>`
+      : `<div class="wkd"><span class="tag ${x}" style="opacity:.55">${x}</span><small>Treino ${k + 1}</small></div>`;
+  }).join('');
+  const bar = Array.from({ length: 12 }, (_, k) => k + 1).map((n) =>
+    `<button class="wb f${phaseOf(n).n} ${n === w ? 'sel' : ''} ${n === curW && st.first ? 'cur' : ''}" data-act="weekGo" data-w="${n}" aria-label="Semana ${n}">${n}</button>`).join('');
+  const list = (W) => p.plan[W].map((pe0) => {
+    const def = exDef(pe0.id), v = applyPhase(p, pe0, ph), base = applyPhase(p, pe0, PHASES[0]);
+    const changed = v.sets !== base.sets || v.min !== base.min || v.max !== base.max;
+    const tgt = def.type === 'warmup' ? (def.minutes ? `${def.minutes} min` : `${v.sets} séries leves`)
+      : `${v.sets} × ${v.min === v.max ? v.max : v.min + '–' + v.max}${def.type === 'time' ? ' s' : ''}`;
+    return `<button class="plx" data-act="zoomEx" data-id="${pe0.id}"><span class="mini">${visual(pe0.id)}</span>
+      <span class="grow"><b>${esc(def.name)}</b><small>${INFO[pe0.id] ? esc(INFO[pe0.id][0]) : esc(def.detail || '')}</small></span>
+      <span class="tgt ${changed ? 'chg' : ''}">${tgt}</span></button>`;
+  }).join('');
+  const dates = st.first ? `${fmtDay(wStart)} a ${fmtDay(wEnd)}` : 'começa no seu 1º treino';
+  return `
+  <div class="card">
+    <div class="row between">
+      <button class="btn sm" data-act="week" data-d="-1" ${w <= 1 ? 'disabled' : ''} aria-label="Semana anterior">‹</button>
+      <div style="text-align:center"><h2 style="margin:0">Semana ${w}</h2><div class="muted small">${dates}${w === curW && st.first ? ' · esta semana' : ''}</div></div>
+      <button class="btn sm" data-act="week" data-d="1" ${w >= 12 ? 'disabled' : ''} aria-label="Próxima semana">›</button>
+    </div>
+    <div class="wbar">${bar}</div>
+    <div class="legend"><span><i class="lg f1"></i>Adaptação</span><span><i class="lg f2"></i>Construção</span><span><i class="lg f3"></i>Força</span></div>
+  </div>
+  <div class="card">
+    <h3>Fase ${ph.n}: ${ph.name} <span class="muted small">(semanas ${ph.from}–${ph.to})</span></h3>
+    <p class="small">${ph.desc}</p><p class="muted small">Descanso sugerido: ${ph.rest}.${p.auto === false ? ' Progressão automática desligada no Perfil: o app usa o seu plano como está.' : ''}</p>
+    <div class="wkds">${chips}</div>
+    ${w === 12 ? '<div class="warn">Depois da semana 12: continue na fase Força aumentando a carga, ou recomece o ciclo com cargas maiores. Vale reavaliar com um educador físico.</div>' : ''}
+  </div>
+  ${['A', 'B'].map((W) => `<div class="card"><h3><span class="tag ${W}">${W}</span> Treino ${W}</h3><p class="muted small">Toque num exercício para ver a animação, os ângulos e as dicas.</p>${list(W)}</div>`).join('')}`;
+}
 
 function viewDone() {
   const s = S.sessions.find((x) => x.id === UI.doneId); if (!s) { UI.tab = 'home'; return viewHome(); }
@@ -530,6 +621,9 @@ function viewProfile() {
 
   <div class="card"><h3>Descanso padrão</h3>
     <div class="seg">${[60, 75, 90].map((t) => `<button class="${p.rest === t ? 'on' : ''}" data-act="rest" data-t="${t}">${t} s</button>`).join('')}</div>
+    <h3 style="margin-top:12px">Progressão automática por fases</h3>
+    <div class="seg">${[['1', 'Ligada'], ['0', 'Desligada']].map(([v, t]) => `<button class="${(p.auto !== false) === (v === '1') ? 'on' : ''}" data-act="autoPh" data-v="${v}">${t}</button>`).join('')}</div>
+    <p class="muted small" style="margin-top:4px">Ligada: a partir da semana 5 o app muda séries e repetições sozinho (veja a aba Plano).</p>
     <h3 style="margin-top:12px">Passo dos botões de carga</h3>
     <div class="seg">${[1, 2, 2.5, 5].map((t) => `<button class="${p.step === t ? 'on' : ''}" data-act="step" data-t="${t}">${fmtNum(t)} kg</button>`).join('')}</div>
   </div>
@@ -638,14 +732,22 @@ $('#file-import').addEventListener('change', (e) => {
   const r = new FileReader(); r.onload = () => importData(r.result); r.readAsText(f);
 });
 
-function zoomModal(id, name, detail) {
-  const has = !!S.photos[id];
-  openModal(`<h2>${esc(name)}</h2>${detail ? `<p class="muted">${esc(detail)}</p>` : ''}
-    <div class="zoom">${has ? `<img src="${S.photos[id]}" alt="">` : `<div data-anim="${animKey(id)}" style="width:100%;height:100%"></div>`}</div>
-    ${has ? `<div class="zoom" style="aspect-ratio:200/145"><div data-anim="${animKey(id)}" style="width:100%;height:100%"></div></div>` : ''}
-    <div class="grid2"><button class="btn sm" data-act="photo" data-id="${id}">📷 ${has ? 'Trocar foto' : 'Usar foto do aparelho'}</button>
-      ${has ? `<button class="btn sm danger" data-act="rmPhoto" data-id="${id}">Remover foto</button>` : `<button class="btn sm" data-act="rir">Guia de RIR</button>`}</div>
-    <p class="muted small" style="margin-top:8px">A foto fica guardada neste celular e vale para todas as pessoas.</p>`);
+let zoomCtl = null;
+function zoomModal(id) {
+  const def = exDef(id), info = INFO[id], has = !!S.photos[id];
+  const views = [['lado', 'Lado'], ['34', '3/4'], ['frente', 'Frente'], ['tras', 'Trás'], ['cima', 'Cima']];
+  openModal(`<h2 style="padding-right:46px">${esc(def.name)}</h2>${def.detail ? `<p class="muted small">${esc(def.detail)}</p>` : ''}
+    <div class="zoom" id="z3d" title="Arraste para girar"></div>
+    <div class="seg views">${views.map(([v, t]) => `<button data-act="zView" data-v="${v}">${t}</button>`).join('')}</div>
+    <div class="grid2" style="margin-top:8px"><button class="btn sm" data-act="zSlow">🐢 Câmera lenta</button><button class="btn sm" data-act="zPause">⏸ Pausar</button></div>
+    <p class="muted small" style="margin-top:6px">Arraste a figura com o dedo para girar e ver de qualquer ângulo.</p>
+    ${info ? `<h3 style="margin-top:12px">Músculos</h3><p>${info[0]}</p><h3 style="margin-top:10px">Como fazer</h3><ul class="cues">${info[1].map((c) => `<li>${c}</li>`).join('')}</ul>` : ''}
+    ${has ? `<h3 style="margin-top:12px">Foto do aparelho</h3><div class="zoom"><img src="${S.photos[id]}" alt=""></div>` : ''}
+    <div class="grid2" style="margin-top:10px"><button class="btn sm" data-act="photo" data-id="${id}">📷 ${has ? 'Trocar foto' : 'Foto do aparelho'}</button>
+      ${has ? `<button class="btn sm danger" data-act="rmPhoto" data-id="${id}">Remover foto</button>` : `<button class="btn sm" data-act="rir">Guia de RIR</button>`}</div>`,
+  (m) => {
+    zoomCtl = window.Anim.mount($('#z3d', m), animKey(id), { interactive: true });
+  });
 }
 
 function rirModal() {
@@ -696,7 +798,15 @@ document.addEventListener('click', (e) => {
     }
     case 'sw': SW.start(i, j); break;
     case 'warmTimer': Timer.start((d.items[i].minutes || 5) * 60, 'Aquecimento'); break;
-    case 'zoom': { const it = d.items[i]; zoomModal(it.id, it.name, it.detail); break; }
+    case 'zoom': zoomModal(d.items[i].id); break;
+    case 'zoomEx': zoomModal(b.dataset.id); break;
+    case 'zView': zoomCtl && zoomCtl.setView(b.dataset.v); b.parentNode.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); break;
+    case 'zSlow': { const on = b.classList.toggle('on'); zoomCtl && zoomCtl.setSpeed(on ? 0.35 : 1); break; }
+    case 'zPause': { const paused = zoomCtl && zoomCtl.toggle(); b.textContent = paused ? '▶ Continuar' : '⏸ Pausar'; break; }
+    case 'leave': Timer.stop(); go('home'); window.scrollTo(0, 0); toast('Treino salvo. Toque em "Continuar" quando quiser.'); break;
+    case 'week': UI.week = Math.max(1, Math.min(12, (UI.week || 1) + +b.dataset.d)); render(); break;
+    case 'weekGo': UI.week = +b.dataset.w; render(); break;
+    case 'autoPh': p.auto = b.dataset.v === '1'; save(); render(); break;
     case 'photo': photoFor = b.dataset.id; $('#file-photo').click(); break;
     case 'rmPhoto': delete S.photos[b.dataset.id]; save(); closeModal(); render(); break;
     case 'finish': finishWorkout(); break;
@@ -762,4 +872,12 @@ render();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // quando chega uma versão nova do app, recarrega (fora do treino, para não atrapalhar)
+  let hadCtl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadCtl) { hadCtl = true; return; }
+    saveNow();
+    if (UI.tab !== 'workout' && $('#modal').classList.contains('hidden')) location.reload();
+    else toast('App atualizado: as novidades aparecem na próxima vez que abrir.');
+  });
 }
