@@ -14,7 +14,7 @@
   const ZW = { sh: 15, el: 17, ha: 15, hip: 9, kn: 10, ft: 10 };
   const PAIRED = ['sh', 'el', 'ha', 'hip', 'kn', 'ft'];
   const VIEWS = {
-    lado: { yaw: 0, pitch: 6 }, '34': { yaw: 38, pitch: 16 }, frente: { yaw: 90, pitch: 8 },
+    lado: { yaw: 0, pitch: 6 }, '34': { yaw: 38, pitch: 16 }, frente34: { yaw: 62, pitch: 24 }, frente: { yaw: 90, pitch: 8 },
     tras: { yaw: -90, pitch: 10 }, cima: { yaw: 25, pitch: 62 },
   };
   const CX = 100, CY = 92;
@@ -114,10 +114,16 @@
   }
 
   const A = {
-    aqA: { // rotação externa de ombro com halteres leves
-      base: { ...STAND, el: [100, 72, 13], ha: [121, 72, 13] }, k: [{}, { ha: [104, 71, 33] }], dur: 1.0,
-      fg: (p) => [...dumbbell(p.haR, 'x', 6), ...dumbbell(p.haL, 'x', 6)], view: '34',
-    },
+    aqA: (() => { // rotação externa de ombro com elástico: cotovelos colados, antebraços giram para fora em arco
+      const arc = (deg) => { const r = (deg * Math.PI) / 180; return { ha: [100 + 21 * Math.cos(r), 73, 13 + 21 * Math.sin(r)] }; };
+      return {
+        base: { ...STAND, el: [100, 72, 13], ...arc(0) },
+        k: [arc(0), arc(0), arc(30), arc(60), arc(85), arc(85), arc(60), arc(30)], dur: 0.32, hold: 0.05,
+        fg: (p) => [seg(p.haR, p.haL, COL.acc, 3), seg([p.haR[0], p.haR[1] - 4, p.haR[2]], [p.haR[0], p.haR[1] + 4, p.haR[2]], COL.eqL, 4),
+          seg([p.haL[0], p.haL[1] - 4, p.haL[2]], [p.haL[0], p.haL[1] + 4, p.haL[2]], COL.eqL, 4)],
+        view: 'frente34',
+      };
+    })(),
     supino: {
       base: { head: [40, 86], sh: [56, 90], hip: [110, 90], kn: [136, 84, 14], ft: [144, 138, 18], el: [70, 104, 30], ha: [60, 80, 26] },
       k: [{}, { el: [58, 64, 27], ha: [58, 40, 26] }], toe: [9, 0], view: '34',

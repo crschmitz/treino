@@ -22,7 +22,7 @@ const initials = (n) => String(n || '?').trim().split(/\s+/).filter(Boolean).sli
 
 /* ---------- catálogo de exercícios ---------- */
 const CAT = {
-  aqA: { name: 'Aquecimento: rotação externa + círculos', detail: 'Rotação externa de ombro (cabo ou halter leve) + mobilidade circular dos braços. 2 séries leves, sem carga progressiva.', type: 'warmup', sets: 2 },
+  aqA: { name: 'Aquecimento: rotação externa + círculos', detail: 'Rotação externa de ombro com elástico ou cabo leve (cotovelos colados no corpo) + círculos com os braços. 2 séries leves, sem carga progressiva.', type: 'warmup', sets: 2 },
   supino: { name: 'Supino reto', detail: 'Máquina, barra ou halteres', type: 'reps', sets: 3, min: 12, max: 15 },
   puxada: { name: 'Puxada frontal na polia', detail: 'Ou remada baixa na máquina', type: 'reps', sets: 3, min: 12, max: 15 },
   legA: { name: 'Leg press — variação A', detail: 'Pés na posição padrão/confortável', type: 'reps', sets: 3, min: 12, max: 15 },
@@ -58,7 +58,7 @@ const BASE_B = ['aqB', 'voador', 'remada', 'desenv', 'flexora', 'legB', 'rosca',
 
 /* músculos e dicas de execução (aparecem ao abrir a animação) */
 const INFO = {
-  aqA: ['Ombros (manguito rotador)', ['Cotovelos colados ao corpo, dobrados a 90°.', 'Gire os antebraços para fora, devagar, sem tirar o cotovelo do lugar.', 'Carga bem leve: é só aquecimento.']],
+  aqA: ['Ombros (manguito rotador)', ['Segure um elástico com as duas mãos, palmas para cima, cotovelos colados ao corpo e dobrados a 90°.', 'Gire os antebraços para fora, abrindo o elástico, sem desgrudar os cotovelos. Volte devagar.', 'Sem elástico: use o cabo da polia na altura do cotovelo, um braço de cada vez. Depois, 10 círculos grandes com os braços.']],
   supino: ['Peito, ombros (frente) e tríceps', ['Pés firmes no chão e escápulas "encaixadas" no banco.', 'Desça até a linha do peito, cotovelos a uns 45° do corpo.', 'Empurre sem travar os cotovelos lá em cima.']],
   puxada: ['Costas (dorsais) e bíceps', ['Pegada um pouco mais aberta que os ombros.', 'Puxe a barra até a parte de cima do peito, com o peito aberto.', 'Volte controlando, sem balançar o tronco.']],
   legA: ['Coxas (quadríceps), glúteos e posteriores', ['Lombar e quadril sempre apoiados no banco.', 'Joelhos na direção dos pés; desça até uns 90°.', 'Não trave os joelhos no final da subida.']],

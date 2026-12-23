@@ -1,6 +1,6 @@
 /* Service worker: guarda o app no celular para funcionar sem internet.
  * Mude VERSION a cada atualização: o celular baixa tudo de novo e troca de versão sozinho. */
-const VERSION = 'treino-v3';
+const VERSION = 'treino-v4';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'anim.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 const fresh = (u) => new Request(u, { cache: 'reload' }); // ignora o cache HTTP do navegador
