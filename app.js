@@ -23,17 +23,17 @@ const initials = (n) => String(n || '?').trim().split(/\s+/).filter(Boolean).sli
 /* ---------- catálogo de exercícios ---------- */
 const CAT = {
   aqA: { name: 'Aquecimento: rotação externa + círculos', detail: 'Rotação externa de ombro com elástico ou cabo leve (cotovelos colados no corpo) + círculos com os braços. 2 séries leves, sem carga progressiva.', type: 'warmup', sets: 2 },
-  supino: { name: 'Supino reto', detail: 'Máquina, barra ou halteres', type: 'reps', sets: 3, min: 12, max: 15 },
-  puxada: { name: 'Puxada frontal na polia', detail: 'Ou remada baixa na máquina', type: 'reps', sets: 3, min: 12, max: 15 },
+  supino: { name: 'Supino reto', detail: 'Com barra, no banco de supino', type: 'reps', sets: 3, min: 12, max: 15 },
+  puxada: { name: 'Puxada frontal na polia', detail: 'Barra comprida, sentado de frente para a torre', type: 'reps', sets: 3, min: 12, max: 15 },
   legA: { name: 'Leg press — variação A', detail: 'Pés na posição padrão/confortável', type: 'reps', sets: 3, min: 12, max: 15 },
-  extensora: { name: 'Cadeira extensora', detail: '', type: 'reps', sets: 3, min: 12, max: 15 },
+  extensora: { name: 'Cadeira extensora', detail: 'Aparelho combinado: braço para baixo', type: 'reps', sets: 3, min: 12, max: 15 },
   triceps: { name: 'Tríceps na polia', detail: 'Corda ou barra reta', type: 'reps', sets: 3, min: 12, max: 15 },
   prancha: { name: 'Prancha isométrica', detail: 'Colchonete ou banco', type: 'time', sets: 3, min: 30, max: 45 },
   aqB: { name: 'Aquecimento: mobilidade', detail: '5 min de mobilidade de ombros e quadril, sem carga progressiva.', type: 'warmup', sets: 1, minutes: 5 },
-  voador: { name: 'Voador (Peck Deck)', detail: '', type: 'reps', sets: 3, min: 12, max: 15 },
-  remada: { name: 'Remada sentada', detail: 'Máquina, cabo ou halteres', type: 'reps', sets: 3, min: 12, max: 15 },
-  desenv: { name: 'Desenvolvimento de ombros', detail: 'Máquina ou halteres, sentado', type: 'reps', sets: 3, min: 12, max: 15 },
-  flexora: { name: 'Cadeira flexora', detail: '', type: 'reps', sets: 3, min: 12, max: 15 },
+  voador: { name: 'Voador (Peck Deck)', detail: 'Costas na almofada, mãos nos pegadores', type: 'reps', sets: 3, min: 12, max: 15 },
+  remada: { name: 'Remada sentada', detail: 'Mesmo aparelho da puxada, puxador do meio', type: 'reps', sets: 3, min: 12, max: 15 },
+  desenv: { name: 'Desenvolvimento de ombros', detail: 'Na máquina, com o banco na altura certa', type: 'reps', sets: 3, min: 12, max: 15 },
+  flexora: { name: 'Cadeira flexora', detail: 'Mesmo aparelho da extensora: braço para cima', type: 'reps', sets: 3, min: 12, max: 15 },
   legB: { name: 'Leg press — variação B', detail: 'Pés mais altos ou mais afastados', type: 'reps', sets: 3, min: 12, max: 15 },
   rosca: { name: 'Rosca direta', detail: 'Halteres ou polia', type: 'reps', sets: 3, min: 12, max: 15 },
   abdominal: { name: 'Abdominal supra', detail: 'Colchonete ou máquina (carga opcional)', type: 'reps', sets: 3, min: 15, max: 15 },
@@ -41,18 +41,29 @@ const CAT = {
   panturrilha: { name: 'Elevação de panturrilha', detail: 'Em pé, num degrau, apoiando as mãos', type: 'reps', sets: 3, min: 12, max: 15 },
   // variações das fases 2 e 3
   afundo: { name: 'Afundo com halteres', detail: 'Passada parada: faça as repetições de uma perna e troque', type: 'reps', sets: 3, min: 10, max: 12 },
-  tricepsFrances: { name: 'Tríceps francês com halter', detail: 'Sentado, um halter com as duas mãos atrás da cabeça', type: 'reps', sets: 3, min: 10, max: 12 },
+  tricepsFrances: { name: 'Tríceps francês com halter', detail: 'Banco regulável, um halter com as duas mãos atrás da cabeça', type: 'reps', sets: 3, min: 10, max: 12 },
   pranchaLateral: { name: 'Prancha lateral', detail: 'Apoiado no antebraço; cada série = um lado de cada vez', type: 'time', sets: 3, min: 20, max: 30 },
   crucifixo: { name: 'Crucifixo com halteres', detail: 'Deitado no banco reto', type: 'reps', sets: 3, min: 10, max: 12 },
   stiff: { name: 'Stiff com halteres', detail: 'Quadril para trás, joelhos levemente dobrados', type: 'reps', sets: 3, min: 10, max: 12 },
   roscaMartelo: { name: 'Rosca martelo', detail: 'Halteres com as palmas viradas para dentro', type: 'reps', sets: 3, min: 10, max: 12 },
   elevPernas: { name: 'Elevação de pernas', detail: 'Deitado no colchonete (abdominal infra)', type: 'reps', sets: 3, min: 12, max: 15 },
-  goblet: { name: 'Agachamento goblet', detail: 'Um halter seguro na frente do peito', type: 'reps', sets: 3, min: 10, max: 12 },
+  goblet: { name: 'Agachamento goblet', detail: 'Kettlebell ou halter seguro na frente do peito', type: 'reps', sets: 3, min: 10, max: 12 },
   tricepsTesta: { name: 'Tríceps testa', detail: 'Deitado no banco, barra W ou halteres', type: 'reps', sets: 3, min: 10, max: 12 },
   deadbug: { name: 'Dead bug (inseto morto)', detail: 'Deitado: estenda braço e perna opostos, alternando (conte cada lado)', type: 'reps', sets: 3, min: 10, max: 12 },
   roscaAlt: { name: 'Rosca alternada', detail: 'Halteres, um braço de cada vez (conte cada braço)', type: 'reps', sets: 3, min: 10, max: 12 },
   bicicleta: { name: 'Abdominal bicicleta', detail: 'Cotovelo em direção ao joelho oposto (conte cada lado)', type: 'reps', sets: 3, min: 16, max: 20 },
+  // aparelhos da academia que entram conforme o objetivo (ou pelo editor do plano)
+  roscaScott: { name: 'Rosca Scott na máquina', detail: 'Braços apoiados na almofada', type: 'reps', sets: 3, min: 12, max: 15 },
+  elevLateral: { name: 'Elevação lateral', detail: 'Halteres leves, em pé', type: 'reps', sets: 3, min: 12, max: 15 },
+  crucifixoInv: { name: 'Crucifixo inverso', detail: 'No peck deck, de frente para a almofada', type: 'reps', sets: 3, min: 12, max: 15 },
+  abdutora: { name: 'Cadeira abdutora', detail: 'Abrir as pernas: almofadas por fora', type: 'reps', sets: 3, min: 12, max: 15 },
+  adutora: { name: 'Cadeira adutora', detail: 'Fechar as pernas: almofadas por dentro', type: 'reps', sets: 3, min: 12, max: 15 },
+  // cardio: usa o mesmo tipo do aquecimento (só marcar como feito, sem carga)
+  esteira: { name: 'Caminhada na esteira', detail: 'Ritmo em que dá para conversar, mas não para cantar', type: 'warmup', sets: 1, minutes: 20 },
+  bike: { name: 'Bicicleta', detail: 'Ritmo moderado e constante', type: 'warmup', sets: 1, minutes: 15 },
+  eliptico: { name: 'Elíptico', detail: 'Ritmo moderado, sem impacto', type: 'warmup', sets: 1, minutes: 15 },
 };
+const CARDIO = ['esteira', 'bike', 'eliptico'];
 const BASE_A = ['aqA', 'supino', 'puxada', 'legA', 'extensora', 'triceps', 'prancha'];
 const BASE_B = ['aqB', 'voador', 'remada', 'desenv', 'flexora', 'legB', 'rosca', 'abdominal'];
 
@@ -87,7 +98,38 @@ const INFO = {
   deadbug: ['Abdômen e core', ['Braços para o teto, joelhos dobrados a 90° no ar.', 'Estenda o braço e a perna opostos sem tirar a lombar do chão.', 'Volte e troque de lado, devagar.']],
   roscaAlt: ['Bíceps', ['Um braço de cada vez, girando a palma para cima ao subir.', 'Cotovelo parado ao lado do corpo.', 'Desça devagar antes de subir o outro.']],
   bicicleta: ['Abdômen (oblíquos)', ['Mãos atrás da cabeça, sem puxar o pescoço.', 'Leve o cotovelo em direção ao joelho oposto, estendendo a outra perna.', 'Alterne com calma, sem pressa.']],
+  roscaScott: ['Bíceps', ['Braços inteiros apoiados na almofada, ombros relaxados.', 'Suba sem tirar os cotovelos da almofada.', 'Desça bem devagar e pare um pouco antes de esticar tudo.']],
+  elevLateral: ['Ombros (parte do lado)', ['Cotovelos levemente dobrados, tronco parado.', 'Suba os braços para os lados só até a altura dos ombros.', 'Carga leve: se precisar de embalo, diminua.']],
+  crucifixoInv: ['Ombros (parte de trás) e parte alta das costas', ['Peito apoiado na almofada e pescoço relaxado.', 'Abra os braços para trás, quase retos, juntando as escápulas.', 'Volte devagar, sem deixar o peso bater.']],
+  abdutora: ['Glúteos (parte do lado)', ['Costas apoiadas e quadril parado no banco.', 'Abra as pernas empurrando as almofadas com a lateral das coxas.', 'Segure 1 s e feche devagar.']],
+  adutora: ['Parte interna das coxas', ['Costas apoiadas e quadril parado no banco.', 'Feche as pernas apertando as almofadas.', 'Abra devagar, só até onde for confortável.']],
+  esteira: ['Coração e fôlego', ['Tronco ereto, olhar para a frente, sem se pendurar nas barras.', 'Passos confortáveis, apoiando primeiro o calcanhar.', 'Para ficar mais difícil, aumente a inclinação antes da velocidade.']],
+  bike: ['Coração, coxas e glúteos', ['Joelho levemente dobrado quando o pedal está embaixo.', 'Ombros relaxados e mãos leves no guidão.', 'Mantenha um giro constante, com alguma resistência.']],
+  eliptico: ['Coração, coxas e glúteos', ['Pés inteiros nos pedais e tronco reto.', 'Empurre e puxe as barras junto com as pernas.', 'Boa opção para dias em que o joelho pede menos impacto.']],
 };
+
+/* objetivo de cada perfil: acrescenta exercícios ao plano, sem tirar nenhum dos que a pessoa já faz */
+const GOALS = {
+  massa: { icon: '💪', name: 'Ganhar músculo e definir os braços', short: 'Músculo e definição',
+    add: { A: [['roscaScott'], ['elevLateral'], ['bike', 10]], B: [['triceps'], ['bike', 10]] },
+    why: 'Bíceps, tríceps e ombros passam a ser treinados nos dois treinos, com um cardio curto no fim.',
+    tips: ['Definição vem de músculo + menos gordura: suba a carga aos poucos e cuide da alimentação.', 'Termine as séries com 1 a 3 repetições de reserva, sem perder a técnica.', 'Proteína em todas as refeições e boas noites de sono contam tanto quanto o treino.', 'Volte o peso devagar: a descida em 2 a 3 segundos também constrói músculo.'] },
+  emagrecer: { icon: '⚖️', name: 'Diminuir o peso', short: 'Diminuir o peso',
+    add: { A: [['esteira', 20]], B: [['eliptico', 15]] },
+    why: 'A musculação continua igual, para preservar os músculos, e entra um cardio de baixo impacto no fim.',
+    tips: ['O peso cai principalmente pela alimentação. O treino preserva os músculos e a saúde.', 'Some cerca de 150 minutos de atividade moderada por semana, chegando lá aos poucos. Caminhar fora da academia conta.', 'Pese-se 1 vez por semana, de manhã, e olhe a tendência do mês, não o dia.', 'Ritmo de emagrecimento saudável é lento: até uns 0,5 kg por semana já é ótimo.'] },
+  saude: { icon: '🙂', name: 'Saúde e disposição', short: 'Saúde e disposição', add: { A: [], B: [] }, why: 'O plano atual já serve bem para isso.', tips: ['Constância vale mais que intensidade: 3 treinos por semana.', 'Nos dias sem treino, caminhe um pouco.'] },
+};
+const goalAdds = (p, g, W) => GOALS[g].add[W].filter(([id]) => !p.plan[W].some((pe) => pe.id === id));
+function applyGoal(p, g) {
+  p.goal = g;
+  for (const W of ['A', 'B']) for (const [id, minutes] of goalAdds(p, g, W)) {
+    const d = CAT[id], pe = { id, sets: d.sets, min: d.min, max: d.max }, arr = p.plan[W]; if (minutes) pe.minutes = minutes;
+    // força entra antes do abdominal/prancha e do cardio; cardio fica por último
+    const k = CARDIO.includes(id) ? -1 : arr.findIndex((x) => x.id === 'prancha' || CARDIO.includes(x.id) || CORE.includes(x.id));
+    if (k < 0) arr.push(pe); else arr.splice(k, 0, pe);
+  }
+}
 
 /* fases do programa: o 1º mês é a Adaptação; depois a faixa de repetições cai e a carga sobe */
 const PHASES = [
@@ -115,7 +157,7 @@ function phaseEntry(p, pe0, phase) {
     else if (phase.n === 3 && MAIN.includes(id) && p.age <= 65) r = { sets: 4, min: 8, max: 10 };
     else r = { sets: 3, min: 10, max: 12 };
   }
-  return { id, ...r, swapped, from: pe0.id };
+  return { id, ...r, minutes: pe0.minutes || def.minutes, swapped, from: pe0.id };
 }
 const weekOfDay = (p, day) => { const st = stats(p); return st.first ? Math.floor(daysBetween(st.first, day) / 7) + 1 : 1; };
 
@@ -129,6 +171,8 @@ function load() {
   return emptyState();
 }
 let S = load();
+// cópia de segurança dos treinos (sem fotos) feita uma única vez, antes da versão com o mapa da academia mexer em qualquer coisa
+try { if (S.profiles.length && !localStorage.getItem('treino.v1.copia')) localStorage.setItem('treino.v1.copia', JSON.stringify({ ...S, photos: {} })); } catch (e) { /* sem espaço: segue sem a cópia */ }
 let saveT = 0;
 function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 200); }
 function saveNow() {
@@ -154,11 +198,13 @@ function templateFor(age) {
 
 function newProfile(d) {
   const t = templateFor(+d.age);
-  return {
+  const np = {
     id: uid(), name: String(d.name).trim(), age: +d.age, height: +d.height,
     weights: d.weight ? [{ date: d.weightDate || today(), kg: +d.weight }] : [],
     level: d.level || 'retorno', notes: d.notes || '', plan: t.plan, rest: d.rest || t.rest, step: 2.5, created: today(),
   };
+  if (GOALS[d.goal]) applyGoal(np, d.goal);
+  return np;
 }
 
 if (!S.profiles.length && Array.isArray(window.SEED_PROFILES)) {
@@ -282,7 +328,10 @@ function openModal(html, onOpen) {
   $('#modal .modal-body').innerHTML = html; $('#modal').classList.remove('hidden');
   mountAnims($('#modal')); if (onOpen) onOpen($('#modal .modal-body'));
 }
-function closeModal() { $('#modal').classList.add('hidden'); $('#modal .modal-body').innerHTML = ''; }
+function closeModal() {
+  $('#modal').classList.add('hidden'); $('#modal .modal-body').innerHTML = '';
+  if (UI.ajMudou) { UI.ajMudou = false; if (UI.tab === 'workout') { const y = window.scrollY; render(); window.scrollTo(0, y); } }
+}
 $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 let toastT = 0;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 2600); }
@@ -310,7 +359,7 @@ function buildDraft(p, w) {
       }
       return {
         id: pe.id, name: def.name, detail: def.detail || '', type: def.type, min: pe.min ?? def.min, max: pe.max ?? def.max,
-        minutes: def.minutes, sets, easy: false,
+        minutes: pe.minutes, sets, easy: false,
         prev: last ? { date: last.date, sets: last.it.sets.map((s) => ({ load: s.load, reps: s.reps, done: s.done })), type: last.it.type } : null,
         up: earnedUp(last && last.it),
         newRange: !!(last && def.type !== 'warmup' && +last.it.max > +pe.max), swapped: pe.swapped,
@@ -342,7 +391,7 @@ function finishWorkout() {
   if (done < total && !confirm(`Faltam ${total - done} séries sem marcar. Concluir assim mesmo?`)) return;
   const sess = {
     id: d.id, pid: p.id, workout: d.workout, date: dayStr(new Date(d.start)), start: d.start, end: Date.now(),
-    items: d.items.map((it) => ({ id: it.id, name: it.name, type: it.type, min: it.min, max: it.max, easy: it.easy, sets: it.sets })),
+    items: d.items.map((it) => ({ id: it.id, name: it.name, type: it.type, min: it.min, max: it.max, easy: it.easy, sets: it.sets, ...(CARDIO.includes(it.id) ? { minutes: it.minutes } : {}) })),
   };
   S.sessions.push(sess); delete S.drafts[p.id]; saveNow(); Timer.stop();
   UI.doneId = sess.id; go('done'); window.scrollTo(0, 0);
@@ -363,10 +412,10 @@ function render() {
   if (!p) { $('#hdr-title').textContent = 'Treino A/B'; v.innerHTML = viewPick(); keepAwake(false); return; }
   $('#hdr-who').textContent = '👤 ' + firstName(p.name);
   if (UI.tab === 'workout' && !draft()) UI.tab = 'home';
-  const titles = { plan: 'Plano', home: 'Treino', workout: 'Treino ' + (draft()?.workout || ''), history: 'Histórico', profile: 'Perfil', done: 'Treino concluído' };
+  const titles = { gym: 'Academia', plan: 'Plano', home: 'Treino', workout: 'Treino ' + (draft()?.workout || ''), history: 'Histórico', profile: 'Perfil', done: 'Treino concluído' };
   $('#hdr-title').textContent = titles[UI.tab] || 'Treino';
-  v.innerHTML = UI.tab === 'plan' ? viewPlan() : UI.tab === 'workout' ? viewWorkout() : UI.tab === 'history' ? viewHistory() : UI.tab === 'profile' ? viewProfile() : UI.tab === 'done' ? viewDone() : viewHome();
-  mountAnims(v);
+  v.innerHTML = UI.tab === 'plan' ? viewPlan() : UI.tab === 'workout' ? viewWorkout() : UI.tab === 'history' ? viewHistory() : UI.tab === 'profile' ? viewProfile() : UI.tab === 'done' ? viewDone() : UI.tab === 'gym' ? viewGym() : viewHome();
+  mountAnims(v); if (UI.tab === 'gym') mountGym();
   const navTab = UI.tab === 'workout' || UI.tab === 'done' ? 'home' : UI.tab;
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === navTab));
   keepAwake(UI.tab === 'workout');
@@ -411,6 +460,7 @@ function viewHome() {
     </div>
   </div>
 
+  ${goalCard(p)}
   <div class="card">
     <div class="row between"><h3>Hoje · ${fmtDayW(today())}</h3></div>
     <div class="checks">
@@ -430,7 +480,7 @@ function viewHome() {
 function setRow(it, i, s, j) {
   const on = s.done ? 'on' : '';
   if (it.type === 'warmup') {
-    const lbl = it.minutes ? `${it.minutes} min de mobilidade` : `Série ${j + 1} — leve`;
+    const lbl = it.minutes ? `${it.minutes} min de ${CARDIO.includes(it.id) ? 'cardio' : 'mobilidade'}` : `Série ${j + 1} — leve`;
     return `<div class="set warm ${on}">
       ${it.minutes ? `<button class="btn" data-act="warmTimer" data-i="${i}">▶ ${lbl}</button>` : `<div class="warmlabel">${lbl}</div>`}
       <button class="chk ${on}" data-act="done" data-i="${i}" data-s="${j}" aria-label="Marcar série">✓</button></div>`;
@@ -477,7 +527,7 @@ function viewWorkout() {
         <button class="thumb" data-act="zoom" data-i="${i}" aria-label="Ver animação">${visual(it.id)}</button>
         <div class="ex-title"><h3>${i + 1}. ${esc(it.name)}</h3>${it.detail ? `<p class="muted small">${esc(it.detail)}</p>` : ''}<p class="target">${tgt}${allDone ? ' · ✓ feito' : ''}</p></div>
       </div>
-      ${it.swapped && !it.prev ? '<div class="warn" style="color:#bae6fd;background:#0c2433;border-color:#155e75">Exercício novo nesta fase: toque na figura para ver como fazer. Comece leve para achar a carga.</div>' : ''}${upTxt}${it.newRange && !it.up ? `<div class="warn">Nova fase: agora a faixa é ${it.min}–${it.max}${it.type === 'time' ? ' s' : ''}. Aumente a carga para chegar no máximo a ${it.max} repetições com 2–3 de reserva.</div>` : ''}${prevTxt(it)}
+      ${it.swapped && !it.prev ? '<div class="warn" style="color:#bae6fd;background:#0c2433;border-color:#155e75">Exercício novo nesta fase: toque na figura para ver como fazer. Comece leve para achar a carga.</div>' : ''}${upTxt}${it.newRange && !it.up ? `<div class="warn">Nova fase: agora a faixa é ${it.min}–${it.max}${it.type === 'time' ? ' s' : ''}. Aumente a carga para chegar no máximo a ${it.max} repetições com 2–3 de reserva.</div>` : ''}${prevTxt(it)}${gymRow(it.id)}
       <div class="sets">
         ${it.type === 'reps' ? '<div class="sets-h"><span>#</span><span>Carga (kg)</span><span>Repetições</span><span>✓</span></div>' : ''}
         ${it.type === 'time' ? '<div class="sets-h" style="grid-template-columns:22px 1fr 52px 52px"><span>#</span><span>Segundos</span><span>⏱</span><span>✓</span></div>' : ''}
@@ -517,7 +567,7 @@ function viewPlan() {
   const list = (W) => p.plan[W].map((pe0) => {
     const v = phaseEntry(p, pe0, ph), def = exDef(v.id), base = phaseEntry(p, pe0, PHASES[0]);
     const changed = v.swapped || v.sets !== base.sets || v.min !== base.min || v.max !== base.max;
-    const tgt = def.type === 'warmup' ? (def.minutes ? `${def.minutes} min` : `${v.sets} séries leves`)
+    const tgt = def.type === 'warmup' ? (v.minutes ? `${v.minutes} min` : `${v.sets} séries leves`)
       : `${v.sets} × ${v.min === v.max ? v.max : v.min + '–' + v.max}${def.type === 'time' ? ' s' : ''}`;
     return `<button class="plx" data-act="zoomEx" data-id="${v.id}"><span class="mini">${visual(v.id)}</span>
       <span class="grow"><b>${esc(def.name)}${v.swapped ? ' <span class="novo">novo</span>' : ''}</b><small>${v.swapped ? `no lugar de ${esc(exDef(v.from).name)}` : INFO[v.id] ? esc(INFO[v.id][0]) : esc(def.detail || '')}</small></span>
@@ -639,7 +689,8 @@ function viewProfile() {
     Object.entries(S.custom).map(([id, d]) => `<option value="${id}">${esc(d.name)} (personalizado)</option>`).join('');
   const rows = p.plan[pt].map((pe, j) => {
     const d = exDef(pe.id);
-    const nums = d.type === 'warmup' ? `<input inputmode="numeric" data-pf="sets" data-j="${j}" value="${pe.sets}"> séries leves`
+    const nums = d.type === 'warmup' && d.minutes ? `<input inputmode="numeric" data-pf="minutes" data-j="${j}" value="${pe.minutes || d.minutes}"> min`
+      : d.type === 'warmup' ? `<input inputmode="numeric" data-pf="sets" data-j="${j}" value="${pe.sets}"> séries leves`
       : `<input inputmode="numeric" data-pf="sets" data-j="${j}" value="${pe.sets}"> × <input inputmode="numeric" data-pf="min" data-j="${j}" value="${pe.min}"> a <input inputmode="numeric" data-pf="max" data-j="${j}" value="${pe.max}">${d.type === 'time' ? ' s' : ''}`;
     return `<div class="pl"><div><b>${j + 1}. ${esc(d.name)}</b><div class="nums">${nums}</div></div>
       <div class="ord"><button data-act="mv" data-j="${j}" data-d="-1" aria-label="Subir">↑</button><button data-act="mv" data-j="${j}" data-d="1" aria-label="Descer">↓</button><button data-act="rm" data-j="${j}" aria-label="Remover">✕</button></div></div>`;
@@ -653,6 +704,11 @@ function viewProfile() {
     </div>
     ${im ? `<p class="muted small">IMC ${imcTxt(im)}. É só uma referência: não diferencia músculo de gordura.</p>` : ''}
     <div class="grid2" style="margin-top:8px"><button class="btn sm" data-act="addWeight">+ Registrar peso</button><button class="btn sm" data-act="editProfile">Editar dados</button></div>
+  </div>
+
+  <div class="card"><h3>Objetivo</h3>
+    <p class="muted small">Acrescenta exercícios ao seu plano. Nada do que você já faz é apagado.</p>
+    <div class="goals">${goalBtns(p)}</div>
   </div>
 
   <div class="card"><h3>Descanso padrão</h3>
@@ -687,7 +743,7 @@ function viewProfile() {
   <div class="card">
     <button class="btn full" data-act="switch">Trocar de pessoa</button>
     <button class="btn danger full" style="margin-top:8px" data-act="delProfile">Excluir perfil de ${esc(firstName(p.name))}</button>
-    <p class="muted small" style="margin-top:10px">Treino A/B · v1 · funciona sem internet</p>
+    <p class="muted small" style="margin-top:10px">Treino A/B · v7 · funciona sem internet</p>
   </div>`;
 }
 
@@ -703,6 +759,7 @@ function profileForm(p) {
       ${p ? '' : '<label>Peso (kg)<input name="weight" inputmode="decimal" required></label>'}
     </div>
     <label>Nível<select name="level">${['iniciante', 'retorno', 'intermediário'].map((l) => `<option ${v.level === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    ${p ? '' : `<label>Objetivo<select name="goal">${Object.entries(GOALS).map(([k, g]) => `<option value="${k}" ${k === 'saude' ? 'selected' : ''}>${g.name}</option>`).join('')}</select></label>`}
     <label>Observações (limitações, dores…)<input name="notes" value="${esc(v.notes)}"></label>
     ${p ? '' : '<p class="muted small">O app monta o treino A/B pela idade (descanso maior a partir de 50 anos; exercícios de equilíbrio acima de 65). Dá para editar depois no Perfil.</p>'}
     <button class="btn primary big" type="submit">${p ? 'Salvar' : 'Criar e começar'}</button>
@@ -771,22 +828,115 @@ $('#file-import').addEventListener('change', (e) => {
   const r = new FileReader(); r.onload = () => importData(r.result); r.readAsText(f);
 });
 
+/* ---------- academia: onde fica, como regular, máquina em 3D ---------- */
+const guideOf = (id) => GUIA[id];
+const ajKey = (id) => guideOf(id)?.aj || id;
+const ajOf = (p, id) => (p.ajustes && p.ajustes[ajKey(id)]) || {};
+const ajTxt = (p, id) => Object.entries(ajOf(p, id)).map(([k, v]) => `${k}: ${v}`).join(' · ');
+function gymRow(id) {
+  if (!guideOf(id)) return ''; const t = ajTxt(prof(), id);
+  return `${t ? `<button class="aj" data-act="gymEx" data-id="${id}">⚙ ${esc(t)}</button>` : ''}<button class="como" data-act="gymEx" data-id="${id}">▶ Como fazer, regular e onde fica</button>`;
+}
+
+/* janela do exercício: tudo numa tela só, sem rolar (o boneco encolhe ou cresce com a tela). O texto completo fica em "Mais". */
 let zoomCtl = null;
+const VISTAS = [['34', '3/4'], ['lado', 'Lado'], ['frente', 'Frente'], ['tras', 'Trás'], ['cima', 'Cima']];
 function zoomModal(id) {
-  const def = exDef(id), info = INFO[id], has = !!S.photos[id];
-  const views = [['lado', 'Lado'], ['34', '3/4'], ['frente', 'Frente'], ['tras', 'Trás'], ['cima', 'Cima']];
-  openModal(`<h2 style="padding-right:46px">${esc(def.name)}</h2>${def.detail ? `<p class="muted small">${esc(def.detail)}</p>` : ''}
-    <div class="zoom" id="z3d" title="Arraste para girar"></div>
-    <div class="seg views">${views.map(([v, t]) => `<button data-act="zView" data-v="${v}">${t}</button>`).join('')}</div>
-    <div class="grid2" style="margin-top:8px"><button class="btn sm" data-act="zSlow">🐢 Câmera lenta</button><button class="btn sm" data-act="zPause">⏸ Pausar</button></div>
-    <p class="muted small" style="margin-top:6px">Arraste a figura com o dedo para girar e ver de qualquer ângulo.</p>
-    ${info ? `<h3 style="margin-top:12px">Músculos</h3><p>${info[0]}</p><h3 style="margin-top:10px">Como fazer</h3><ul class="cues">${info[1].map((c) => `<li>${c}</li>`).join('')}</ul>` : ''}
-    ${has ? `<h3 style="margin-top:12px">Foto do aparelho</h3><div class="zoom"><img src="${S.photos[id]}" alt=""></div>` : ''}
-    <div class="grid2" style="margin-top:10px"><button class="btn sm" data-act="photo" data-id="${id}">📷 ${has ? 'Trocar foto' : 'Foto do aparelho'}</button>
-      ${has ? `<button class="btn sm danger" data-act="rmPhoto" data-id="${id}">Remover foto</button>` : `<button class="btn sm" data-act="rir">Guia de RIR</button>`}</div>`,
-  (m) => {
-    zoomCtl = window.Anim.mount($('#z3d', m), animKey(id), { interactive: true });
-  });
+  const def = exDef(id), g = guideOf(id), c = CURTO[id], info = INFO[id], p = prof(), aj = ajOf(p, id), fazer = c ? c.f : info ? info[1] : [];
+  openModal(`<div class="tela"><div class="ztopo"><div><h2>${esc(def.name)}</h2><p>${info ? info[0] : esc(def.detail || '')}</p></div><button data-act="zMais" aria-expanded="false" aria-controls="zMais">Mais</button></div>
+    <div class="zvis"><div class="zmaq"><div class="cheio" id="z3d"></div><p id="z3dMsg" class="sopro" role="status"></p>
+        <div class="zctl"><button data-act="zView" data-n="0" aria-label="Girar a vista">↻ <span>Vista</span></button><button data-act="zSlow" aria-label="Câmera lenta">🐢</button><button data-act="zPause" aria-label="Pausar">⏸</button></div></div>
+      ${g ? `<div class="zmapa"><div class="cheio" id="zMapa"></div><button data-act="zMapa" aria-label="Aumentar o mapa"><span>Ampliar</span></button></div>` : ''}</div>
+    ${g ? `<p class="zonde">📍 ${PERTO[g.m]}</p>` : ''}
+    ${c ? `<div class="zl"><h3>Regular</h3><ol class="passos">${c.r.map((t, i) => `<li class="${g.passos[i] && g.passos[i][1] ? 'pt' : ''}">${t}</li>`).join('')}</ol>${c.h && p.height ? `<p class="zdica">📏 ${c.h(+p.height)}</p>` : ''}</div>` : ''}
+    ${fazer.length ? `<div class="zl"><h3>Fazer</h3><ul>${fazer.map((t) => `<li>${t}</li>`).join('')}</ul></div>` : ''}
+    ${c ? `<p class="zcuid">⚠ ${c.c}</p>` : ''}
+    ${g && g.campos.length ? `<div class="ajustes">${g.campos.map((k) => `<label><span>${k}</span><input data-aj="${k}" data-id="${id}" maxlength="24" autocomplete="off" value="${esc(aj[k] || '')}" placeholder="anotar"></label>`).join('')}</div>` : ''}</div>
+    <div id="zMais" class="hidden">${zoomMais(id)}</div>`, () => zoomMonta(id));
+}
+function zoomMonta(id) {
+  const g = guideOf(id), m = $('#modal'), box = $('#z3d', m), msg = $('#z3dMsg', m), mp = $('#zMapa', m);
+  // mostra a animação simples na hora e troca pela máquina real quando o 3D terminar de carregar
+  box.innerHTML = '<div class="cheio"></div>'; zoomCtl = window.Anim.mount(box.firstChild, animKey(id), { interactive: true });
+  if (!g) return;
+  const el = document.createElement('div'); el.className = 'cheio'; const simples = box.firstChild;
+  Academia3D.carrega().then(() => { if (!simples.isConnected) return null; simples.replaceWith(el); return Academia3D.maquina(el, id, { altura: prof()?.height, passos: g.passos, aviso: (t) => { msg.textContent = t; } }); })
+    .then((c) => { if (!c || !el.isConnected) return; zoomCtl = c; if ($('[data-act="zSlow"].on', m)) c.setSpeed(0.35); if ($('[data-act="zPause"].on', m)) c.toggle(); })
+    .catch((e) => { console.warn(e); if (el.isConnected) el.replaceWith(simples); })
+    .then(() => (mp.isConnected ? Academia3D.mapa(mp, { itens: [g.m], sel: g.m, porta: true, mini: true }) : null))
+    .catch((e) => { console.warn(e); mp.parentNode.remove(); });
+}
+function zoomMais(id) {
+  const info = INFO[id], g = guideOf(id), has = !!S.photos[id], h = prof()?.height;
+  return `${g ? `<h3>${esc(MAQ[g.m].nome)}</h3><p>📍 ${MAQ[g.m].onde}</p><h3>Regular, em detalhes</h3><ol class="passos">${g.passos.map(([t, pt]) => `<li class="${pt ? 'pt' : ''}">${t}</li>`).join('')}</ol>${g.medida && h ? `<div class="dica">${g.medida(+h)}</div>` : ''}` : ''}
+    ${info ? `<h3>Fazer, em detalhes</h3><ul class="cues">${info[1].map((c) => `<li>${c}</li>`).join('')}</ul>` : ''}
+    ${g && g.cuidado ? `<div class="warn">⚠ ${g.cuidado}</div>` : ''}${g && g.confirmar ? `<p class="muted small" style="margin-top:8px">🔎 Confirme na academia: ${g.confirmar}</p>` : ''}
+    <p class="muted small" style="margin-top:8px">Arraste o boneco para girar e use dois dedos para aproximar. Em laranja, os músculos que trabalham.</p>
+    ${has ? `<h3>Sua foto</h3><div class="zoom"><img src="${S.photos[id]}" alt=""></div>` : ''}
+    <div class="grid2" style="margin-top:10px"><button class="btn sm" data-act="photo" data-id="${id}">📷 ${has ? 'Trocar foto' : 'Pôr minha foto'}</button>
+      ${has ? `<button class="btn sm danger" data-act="rmPhoto" data-id="${id}">Remover foto</button>` : `<button class="btn sm" data-act="rir">Guia de RIR</button>`}</div>`;
+}
+
+const APELIDO = { 'esteira-2': 'esteira-1', 'esteira-3': 'esteira-1', 'halteres-shelf': 'halteres-torre', 'halteres-leves': 'halteres-torre' };
+let gymCtl = null;
+function gymWorkout() { const d = draft(); return UI.gymW || (d ? d.workout : nextWorkout(prof())); }
+function gymItems() {
+  const p = prof(), d = draft(), w = gymWorkout(); if (d && d.workout === w) return d.items.map((it) => ({ id: it.id, done: it.sets.every((s) => s.done) }));
+  const ph = phaseOf(weekOfDay(p, today())); return p.plan[w].map((pe) => ({ id: phaseEntry(p, pe, ph).id }));
+}
+/* aba Academia: mapa visto de cima e aparelho escolhido em 3D, lado a lado */
+let gymMaq = null, gymSel = null;
+function viewGym() {
+  const w = gymWorkout(), its = gymItems();
+  return `<div class="seg" style="margin-bottom:8px">${['A', 'B'].map((x) => `<button class="${w === x ? 'on' : ''}" data-act="gymW" data-w="${x}">Treino ${x}</button>`).join('')}</div>
+  <div class="zvis gym" id="gymVis"><div class="zmapa"><div class="cheio" id="mapa3d"><p class="espera">Abrindo…</p></div><button class="amplia" data-act="gymAll">Ampliar</button></div>
+    <div class="zmaq"><div class="cheio" id="maq3d"></div><div class="zctl"><button data-act="gymStep" data-v="-1" aria-label="Aparelho anterior do treino">‹</button><span id="gymPos"></span><button data-act="gymStep" data-v="1" aria-label="Próximo aparelho do treino">›</button></div></div></div>
+  <div class="card" id="gymInfo"></div>
+  <div class="card"><h3>Caminho do treino ${w}</h3><p class="muted small">Toque num aparelho, aqui ou no mapa, para ver em 3D.</p>
+    ${its.map((it, k) => { const g = guideOf(it.id); return `<button class="plx" ${g ? `data-act="gymMaq" data-id="${g.m}" data-k="${k}"` : `data-act="gymEx" data-id="${it.id}"`}><span class="num ${it.done ? 'ok' : ''}">${it.done ? '✓' : k + 1}</span><span class="grow"><b>${esc(exDef(it.id).name)}</b><small>${g ? PERTO[g.m] : 'Sem lugar no mapa'}</small></span></button>`; }).join('')}</div>
+  <div class="card"><h3>Todos os aparelhos</h3><div class="maqs">${Object.entries(MAQ).map(([id, m]) => `<button data-act="gymMaq" data-id="${id}">${m.nome}</button>`).join('')}</div>
+    <p class="muted small" style="margin-top:8px">Mapa feito a partir de fotos: medidas e posições são aproximadas.</p></div>`;
+}
+function mountGym() {
+  const el = $('#mapa3d'), em = $('#maq3d'), its = gymItems(), rota = its.map((it) => guideOf(it.id)?.m || null); gymCtl = gymMaq = null;
+  let k = its.findIndex((it, i) => rota[i] && !it.done && exDef(it.id).type !== 'warmup'); if (k < 0) k = rota.findIndex(Boolean);
+  gymMostra(k < 0 ? 'supino' : rota[k], k);
+  Academia3D.aparelho(em, gymSel.id).then((c) => { if (!em.isConnected) return; gymMaq = c; c.mostra(gymSel.id); })
+    .then(() => (el.isConnected ? Academia3D.mapa(el, { itens: rota, sel: gymSel.id, mini: true, aoTocar: (id) => gymMostra(id) }) : null))
+    .then((c) => { if (c && el.isConnected) { gymCtl = c; c.marcar(gymSel.id); gymMostra(gymSel.id, gymSel.k); } })
+    .catch((e) => { console.warn(e); const v = $('#gymVis'); if (v && el.isConnected) v.outerHTML = '<p class="espera">Este celular não conseguiu abrir o 3D. A lista abaixo funciona normalmente.</p>'; });
+}
+function gymMostra(id0, k) {
+  const its = gymItems(), rota = its.map((it) => guideOf(it.id)?.m || null), id = APELIDO[id0] || id0, m = MAQ[id], e = gymCtl && gymCtl.info(id0);
+  if (k == null) k = rota.indexOf(id); gymSel = { id: id0, k };
+  if (gymMaq) gymMaq.mostra(id0); if (gymCtl) gymCtl.marcar(rota.includes(id) ? id : id0);
+  const pos = $('#gymPos'); if (pos) pos.textContent = k >= 0 ? `${k + 1} de ${its.length}` : '';
+  const hoje = its.map((it) => it.id), exs = Object.keys(GUIA).filter((x) => GUIA[x].m === id).sort((a, b) => (a === hoje[k] ? -2 : hoje.includes(a) ? -1 : 0) - (b === hoje[k] ? -2 : hoje.includes(b) ? -1 : 0));
+  $('#gymInfo').innerHTML = m ? `<h3>${m.nome}</h3><p class="small">📍 ${m.onde}</p><div class="maqs ${exs.length < 2 ? 'um' : ''}" style="margin-top:8px">${exs.map((x) => `<button class="${hoje.includes(x) ? 'hoje' : ''}" data-act="gymEx" data-id="${x}">▶ ${esc(exDef(x).name)}</button>`).join('')}</div>`
+    : e ? `<h3>${esc(e.nome)}</h3><p class="small">${esc(e.area)} · ${e.musculos.map(esc).join(', ')}</p><p class="small">Serve para: ${e.exercicios.map(esc).join(', ')}</p>` : '';
+}
+
+/* ---------- objetivo ---------- */
+const goalBtns = (p) => Object.entries(GOALS).map(([k, g]) => `<button class="chkbig ${p.goal === k ? 'on' : ''}" data-act="goal" data-v="${k}"><span class="box">${p.goal === k ? '✓' : ''}</span>${g.icon} ${g.name}</button>`).join('');
+function weekCardio(p) {
+  const from = addDays(today(), -6);
+  return sessionsOf(p.id).filter((s) => s.date >= from).reduce((n, s) => n + s.items.reduce((m, it) => m + (CARDIO.includes(it.id) && it.sets.some((x) => x.done) ? +it.minutes || 0 : 0), 0), 0);
+}
+function goalCard(p) {
+  const g = GOALS[p.goal];
+  if (!g) return `<div class="card"><h3>Qual é o seu objetivo?</h3><p class="muted small">O app sugere ajustes no plano com os aparelhos da academia. Você vê tudo antes de aceitar, e seus treinos registrados não mudam.</p><div class="goals">${goalBtns(p)}</div></div>`;
+  const w = p.weights, dif = w.length > 1 ? Math.round((w[w.length - 1].kg - w[0].kg) * 10) / 10 : null, c = weekCardio(p);
+  return `<div class="card"><h3>${g.icon} ${g.short}</h3>${p.goal === 'emagrecer' ? `<div class="kv" style="grid-template-columns:1fr 1fr"><div><b>${dif == null ? '–' : (dif > 0 ? '+' : '') + fmtNum(dif) + ' kg'}</b><span>desde o 1º registro</span></div><div><b>${c} min</b><span>cardio nos últimos 7 dias</span></div></div>` : ''}
+    <p class="small">${g.tips[Math.floor(parseDay(today()).getTime() / 86400000) % g.tips.length]}</p>${p.goal === 'emagrecer' ? '<button class="btn sm" style="margin-top:6px" data-act="addWeight">+ Registrar peso</button>' : ''}</div>`;
+}
+function goalModal(k) {
+  const p = prof(), g = GOALS[k], adds = ['A', 'B'].map((W) => [W, goalAdds(p, k, W)]), n = adds.reduce((a, x) => a + x[1].length, 0);
+  openModal(`<h2 style="padding-right:46px">${g.icon} ${g.name}</h2><p>${g.why}</p>
+    ${n ? adds.filter((x) => x[1].length).map(([W, L]) => `<h3 style="margin-top:12px"><span class="tag ${W}">${W}</span> Entra no treino ${W}</h3>${L.map(([id, min]) => `<p>+ ${esc(CAT[id].name)} <span class="muted small">${min ? min + ' min' : `${CAT[id].sets} × ${CAT[id].min}–${CAT[id].max}`}</span></p>`).join('')}`).join('') : '<p class="muted">Seu plano já tem tudo o que este objetivo pede.</p>'}
+    <p class="muted small" style="margin:12px 0">Seus treinos registrados, cargas e exercícios atuais continuam iguais. Dá para tirar qualquer item no Perfil. O treino em andamento não muda.</p>
+    <ul class="cues">${g.tips.map((t) => `<li>${t}</li>`).join('')}</ul>
+    <button class="btn primary big" data-act="goalOk" data-v="${k}">${n ? 'Usar este plano' : 'Escolher este objetivo'}</button>${n ? `<button class="btn ghost full" style="margin-top:8px" data-act="goalOnly" data-v="${k}">Só marcar o objetivo, sem mudar o plano</button>` : ''}
+    <p class="muted small" style="margin-top:10px">Este app não substitui um educador físico, médico ou nutricionista. Em caso de doença, dor ou remédio de uso contínuo, converse com o médico antes de aumentar o esforço.</p>`);
 }
 
 function rirModal() {
@@ -836,12 +986,22 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'sw': SW.start(i, j); break;
-    case 'warmTimer': Timer.start((d.items[i].minutes || 5) * 60, 'Aquecimento'); break;
+    case 'warmTimer': Timer.start((d.items[i].minutes || 5) * 60, CARDIO.includes(d.items[i].id) ? 'Cardio' : 'Aquecimento'); break;
     case 'zoom': zoomModal(d.items[i].id); break;
+    case 'zMais': { const m = $('#zMais'), on = m.classList.toggle('hidden'); b.setAttribute('aria-expanded', !on); b.textContent = on ? 'Mais' : 'Menos'; (on ? $('.tela') : m).scrollIntoView({ behavior: 'smooth' }); break; }
+    case 'zMapa': { const on = b.closest('.zvis').classList.toggle('grande'); b.firstChild.textContent = on ? 'Voltar ao boneco' : 'Ampliar'; b.setAttribute('aria-label', on ? 'Voltar ao boneco' : 'Aumentar o mapa'); break; }
+    case 'gymEx': zoomModal(b.dataset.id); break;
+    case 'gymMaq': gymMostra(b.dataset.id, b.dataset.k == null ? null : +b.dataset.k); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+    case 'gymStep': { const r = gymItems().map((it) => guideOf(it.id)?.m), n = r.length; if (!r.some(Boolean)) break; let k = gymSel.k; do { k = (k + +b.dataset.v + n) % n; } while (!r[k]); gymMostra(r[k], k); break; }
+    case 'gymW': UI.gymW = b.dataset.w; render(); break;
+    case 'gymAll': { const on = $('#gymVis').classList.toggle('grande'); b.textContent = on ? 'Ver o aparelho' : 'Ampliar'; if (gymCtl) requestAnimationFrame(() => gymCtl.solta(on)); break; }
+    case 'goal': goalModal(b.dataset.v); break;
+    case 'goalOk': applyGoal(p, b.dataset.v); saveNow(); closeModal(); render(); toast('Plano atualizado. Vale a partir do próximo treino.'); break;
+    case 'goalOnly': p.goal = b.dataset.v; saveNow(); closeModal(); render(); break;
     case 'zoomEx': zoomModal(b.dataset.id); break;
-    case 'zView': zoomCtl && zoomCtl.setView(b.dataset.v); b.parentNode.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); break;
+    case 'zView': { const n = (+b.dataset.n + 1) % VISTAS.length; b.dataset.n = n; b.lastChild.textContent = VISTAS[n][1]; zoomCtl && zoomCtl.setView(VISTAS[n][0]); break; }
     case 'zSlow': { const on = b.classList.toggle('on'); zoomCtl && zoomCtl.setSpeed(on ? 0.35 : 1); break; }
-    case 'zPause': { const paused = zoomCtl && zoomCtl.toggle(); b.textContent = paused ? '▶ Continuar' : '⏸ Pausar'; break; }
+    case 'zPause': { const paused = zoomCtl && zoomCtl.toggle(); b.classList.toggle('on', !!paused); b.textContent = paused ? '▶' : '⏸'; b.setAttribute('aria-label', paused ? 'Continuar' : 'Pausar'); break; }
     case 'leave': Timer.stop(); go('home'); window.scrollTo(0, 0); toast('Treino salvo. Toque em "Continuar" quando quiser.'); break;
     case 'week': UI.week = Math.max(1, Math.min(12, (UI.week || 1) + +b.dataset.d)); render(); break;
     case 'weekGo': UI.week = +b.dataset.w; render(); break;
@@ -872,7 +1032,7 @@ document.addEventListener('click', (e) => {
       S.custom[id] = isTime ? { name, detail: '', type: 'time', sets: 3, min: 30, max: 45 } : { name, detail: '', type: 'reps', sets: 3, min: 12, max: 15 };
       p.plan[UI.planTab].push({ id, sets: 3, min: S.custom[id].min, max: S.custom[id].max }); save(); render(); break;
     }
-    case 'resetPlan': if (confirm(`Trocar o plano A e B de ${firstName(p.name)} pelo sugerido para ${p.age} anos?`)) { const t = templateFor(p.age); p.plan = t.plan; save(); render(); } break;
+    case 'resetPlan': if (confirm(`Trocar o plano A e B de ${firstName(p.name)} pelo sugerido para ${p.age} anos?`)) { const t = templateFor(p.age); p.plan = t.plan; if (GOALS[p.goal]) applyGoal(p, p.goal); save(); render(); } break;
     case 'export': exportData(!!b.dataset.all); break;
     case 'import': $('#file-import').click(); break;
     case 'delProfile':
@@ -894,6 +1054,10 @@ document.addEventListener('input', (e) => {
       if (k > 0 && !x.done) { x.load = s.load; const inp = document.querySelector(`input[data-f="load"][data-i="${t.dataset.i}"][data-s="${k}"]`); if (inp) inp.value = fmtNum(s.load); }
     });
     save();
+  } else if (t.dataset.aj) {
+    const p = prof(), k = ajKey(t.dataset.id), v = t.value.trim(), o = ((p.ajustes ||= {})[k] ||= {});
+    if (v) o[t.dataset.aj] = v; else delete o[t.dataset.aj];
+    if (!Object.keys(o).length) delete p.ajustes[k]; UI.ajMudou = true; save();
   } else if (t.dataset.pf) {
     const p = prof(), pe = p.plan[UI.planTab][+t.dataset.j], v = parseNum(t.value);
     if (v !== '' && v > 0) { pe[t.dataset.pf] = v; save(); }

@@ -178,5 +178,48 @@ body.timer-on { padding-bottom: 260px; }
 .views button { font-size: 13px; padding: 0 2px; }
 .cues { margin: 4px 0; padding-left: 20px; } .cues li { margin: 4px 0; }
 .btn[disabled] { opacity: .35; }
-#z3d { cursor: grab; }
 .novo { display: inline-block; font-size: 11px; font-weight: 800; color: #0b0f14; background: var(--acc); border-radius: 6px; padding: 0 5px; vertical-align: 2px; }
+
+/* academia: mapa, máquina em 3D, regulagem e objetivo */
+.palco3d { position: relative; overflow: hidden; } .palco3d canvas { width: 100%; height: 100%; display: block; }
+.pinos { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } .pinos div { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.pm, .pn { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: #ffd21f; color: #111; font-weight: 800; font-size: 14px; line-height: 24px; text-align: center; box-shadow: 0 1px 5px rgba(0,0,0,.6); }
+.pa { color: #fff; font-size: 13px; font-weight: 600; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.ps { background: #0b0f14; color: #fff; border: 1px solid #ffd21f; border-radius: 8px; padding: 3px 8px; font-size: 13px; font-weight: 700; }
+.espera { padding: 24px 16px; text-align: center; color: var(--muted); }
+.aj { display: block; width: 100%; min-height: 44px; margin-top: 10px; padding: 8px 12px; text-align: left; border-radius: 10px; border: 1px solid #6b4a10; background: #2a1f0b; color: #fcd34d; font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.passos li.pt::before { background: #ffd21f; color: #111; }
+.dica { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #0c2433; border: 1px solid #155e75; color: #bae6fd; }
+.num { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #ffd21f; color: #111; font-weight: 800; } .num.ok { background: var(--ok); }
+.goals { display: grid; gap: 8px; margin-top: 8px; }
+.cheio { width: 100%; height: 100%; } .cheio svg { width: 100%; height: 100%; display: block; }
+.como { display: block; width: 100%; min-height: 46px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); font-size: 14px; font-weight: 700; }
+.maqs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .maqs button { min-height: 48px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card2); font-size: 14px; font-weight: 600; }
+.passos { list-style: none; counter-reset: p; margin: 6px 0; padding: 0; display: grid; gap: 8px; }
+.passos li { counter-increment: p; display: grid; grid-template-columns: 26px 1fr; gap: 8px; } .passos li::before { content: counter(p); width: 24px; height: 24px; border-radius: 50%; background: var(--card2); font-weight: 800; font-size: 14px; line-height: 24px; text-align: center; }
+.passos li.pt::before { background: #ffd21f; color: #111; }
+
+/* janela do exercício numa tela só: .zvis (boneco + mapa) ocupa o que sobrar da altura */
+.modal-box:has(.tela) { max-height: 100vh; max-height: 100dvh; padding: 0 12px; border-top: 0; }
+.tela { height: 100vh; height: 100dvh; max-height: 860px; display: flex; flex-direction: column; gap: 6px; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
+.tela > * { flex: none; margin: 0; } .tela p, .tela h2, .tela h3, .tela ul, .tela ol { margin: 0; }
+.ztopo { display: flex; gap: 8px; align-items: center; min-height: 48px; padding-right: 48px; } .ztopo > div { flex: 1; min-width: 0; }
+.ztopo h2 { font-size: 18px; line-height: 1.15; } .ztopo p { font-size: 13px; line-height: 1.2; color: var(--acc); }
+.ztopo button { align-self: flex-start; margin-top: 2px; min-height: 44px; padding: 0 12px; border-radius: 22px; border: 1px solid var(--line); background: var(--card2); font-size: 14px; font-weight: 700; }
+.tela .zvis { flex: 1 1 0; min-height: 190px; display: flex; gap: 6px; } .zmaq, .zmapa { position: relative; min-width: 0; background: #0e131a; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.zmaq { flex: 1; } .zmapa { flex: 0 0 92px; } .zmaq > .cheio, .zmapa > .cheio { position: absolute; inset: 0; } .zmaq > .cheio { bottom: 50px; height: auto; }
+.zmapa > button { position: absolute; inset: 0; width: 100%; border: 0; background: none; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 4px; } .zmapa > button span { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 10px; background: rgba(11,15,20,.85); }
+.zvis.grande .zmaq { display: none; } .zvis.grande .zmapa { flex: 1; } .zvis.grande .zmapa > button { inset: auto 0 6px; min-height: 44px; } .zvis.grande .zmapa > button span { font-size: 14px; padding: 12px 16px; border-radius: 22px; }
+.tela .sopro { position: absolute; top: 6px; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 700; color: var(--acc); text-shadow: 0 1px 3px #000; pointer-events: none; }
+.zctl { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; gap: 4px; justify-content: space-between; } .zctl button { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: rgba(11,15,20,.8); font-size: 14px; font-weight: 700; } .zctl button.on { border-color: var(--acc); color: var(--acc); }
+.zonde { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.zl { font-size: 14px; line-height: 1.3; } .zl h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); } .zl ul { padding-left: 18px; }
+.zl .passos { gap: 2px; } .zl .passos li { grid-template-columns: 20px 1fr; gap: 6px; } .zl .passos li::before { width: 18px; height: 18px; line-height: 18px; font-size: 12px; }
+.zdica { color: #bae6fd; font-weight: 700; } .zcuid { font-size: 14px; line-height: 1.25; font-weight: 700; color: #fcd34d; }
+.ajustes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; } .ajustes label { position: relative; min-width: 0; } .ajustes span { position: absolute; top: 4px; left: 9px; right: 4px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.ajustes input { width: 100%; height: 48px; min-height: 48px; padding: 17px 8px 2px; font-size: 16px; font-weight: 700; text-align: left; }
+.gym { display: flex; gap: 6px; height: 46vh; min-height: 290px; max-height: 420px; margin-bottom: 8px; } .gym .zmapa { flex-basis: 128px; } .gym .zctl { align-items: center; font-size: 14px; font-weight: 700; } .gym .zctl button { min-width: 56px; font-size: 24px; line-height: 1; }
+.gym .zmapa > .cheio { bottom: 50px; height: auto; } .zmapa > .amplia, .zvis.grande .zmapa > .amplia { inset: auto 4px 4px; width: auto; height: 44px; min-height: 44px; padding: 0; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); font-size: 14px; font-weight: 700; }
+.pn.on { background: var(--acc); outline: 3px solid #fff; z-index: 1; } .maqs.um { grid-template-columns: 1fr; } .maqs button.hoje { border-color: var(--acc); }
+@media (min-height: 700px) { .tela { gap: 8px; } .zl, .zonde, .zcuid { font-size: 16px; } .ztopo h2 { font-size: 20px; } .zl .passos { gap: 4px; } .zmapa { flex-basis: 100px; } }
+#zMais { padding: 4px 0 20px; border-top: 1px solid var(--line); } #zMais h3 { margin: 14px 0 4px; }

@@ -4,7 +4,7 @@ App web instalável (PWA) para acompanhar treino de musculação no celular: car
 
 **Usar agora:** https://crschmitz.github.io/treino/ (no Android, abra no Chrome e toque em ⋮ › **Instalar app**).
 
-Feito em HTML, CSS e JavaScript puros: sem framework, sem build, sem dependências e sem servidor próprio.
+Feito em HTML, CSS e JavaScript puros: sem framework, sem build e sem servidor próprio. A única biblioteca é o three.js (em `academia/three.min.js`, servido junto com o app), carregado só quando alguém abre o mapa ou uma máquina em 3D.
 
 ---
 
@@ -18,6 +18,7 @@ Feito em HTML, CSS e JavaScript puros: sem framework, sem build, sem dependênci
 - [Arquitetura](#arquitetura)
 - [Modelo de dados](#modelo-de-dados)
 - [Animações 3D](#animações-3d)
+- [Academia em 3D](#academia-em-3d)
 - [Como fazer mudanças comuns](#como-fazer-mudanças-comuns)
 - [Limitações conhecidas](#limitações-conhecidas)
 - [Melhorar com uma IA](#melhorar-com-uma-ia)
@@ -51,6 +52,14 @@ Se a pessoa fizer todas as séries no topo da faixa (por exemplo, 3 × 15) e mar
 - Cada exercício tem uma animação 3D vetorial: boneco e aparelho. Ao tocar nela, dá para ver de lado, 3/4, frente, trás ou cima, girar arrastando com o dedo, usar câmera lenta ou pausar.
 - Junto vêm os músculos trabalhados e três dicas de execução.
 - Opcional: uma foto do aparelho real, tirada com a câmera e guardada no aparelho.
+
+**Academia em 3D**
+- Aba **Academia**: mapa visto de cima, com o caminho numerado do treino do dia, ao lado do aparelho escolhido em 3D. Tocar no mapa ou na lista troca o aparelho.
+- Em cada exercício, uma tela só, sem rolar: boneco na máquina real (com a altura da pessoa e os músculos em laranja), mapa com o caminho desde a porta, como regular (números apontando para a peça), como fazer, cuidado e "Meu ajuste". O botão **Mais** abre o texto completo.
+- **Meu ajuste**: a pessoa anota, por exemplo, o número do banco, e ele aparece em todo treino.
+
+**Objetivo**
+- Cada perfil pode escolher um objetivo (ganhar músculo, diminuir o peso, saúde). O app mostra o que entraria no plano e só acrescenta exercícios: nunca remove os atuais nem mexe no histórico.
 
 **Dia a dia e histórico**
 - Checklist diário: creatina, hidratação e dia de tênis. O dia de tênis gera um aviso para pegar leve nas pernas.
@@ -138,6 +147,9 @@ Funciona em qualquer hospedagem estática com HTTPS (Netlify, Cloudflare Pages e
 | `index.html` | Esqueleto: cabeçalho, `<main id="view">`, barra de abas, painéis do timer e do cronômetro, modal, toast e inputs de arquivo escondidos. Carrega `seed.js` (opcional), `anim.js` e `app.js`. |
 | `app.js` | Toda a lógica e as telas: catálogo de exercícios, fases, estado e persistência, timer, montagem das telas, eventos, backup. |
 | `anim.js` | Motor de animação 3D (câmera, primitivas, poses, render em SVG) e a definição de cada exercício. Expõe `window.Anim`. |
+| `guia.js` | Onde fica cada aparelho (`MAQ`) e como regular para cada exercício (`GUIA`). `PERTO` e `CURTO` são as versões curtas, que cabem numa tela. |
+| `academia3d.js` | Mapa 3D e boneco na máquina real (WebGL). Expõe `window.Academia3D`. |
+| `academia/` | Dados do mapa: `academia.json` (salas e posições), `modelos.js` (aparelhos), `movimentos.js` (poses por exercício) e `three.min.js`. |
 | `app.css` | Tema escuro, layout mobile-first e componentes. |
 | `sw.js` | Service worker: cache para uso offline e atualização. |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar como app. |
@@ -159,6 +171,7 @@ Funciona em qualquer hospedagem estática com HTTPS (Netlify, Cloudflare Pages e
 | `workout` | `viewWorkout()` | Treino em andamento (cards de exercício e séries) |
 | `done` | `viewDone()` | Resumo do treino concluído |
 | `plan` | `viewPlan()` | Semanas 1–12, fases, exercícios de cada fase |
+| `gym` | `viewGym()` | Mapa 3D, caminho do treino e aparelhos |
 | `history` | `viewHistory()` | Calendário, gráficos, lista de treinos |
 | `profile` | `viewProfile()` | Dados da pessoa, opções, editor do plano, backup |
 
@@ -199,6 +212,8 @@ S = {
     step: 1 | 2 | 2.5 | 5,    // passo dos botões de carga (kg)
     auto: true | false,       // progressão de séries/reps por fase (ausente = true)
     vary: true | false,       // troca de acessórios por fase (ausente = true)
+    goal: 'massa' | 'emagrecer' | 'saude',   // objetivo (opcional)
+    ajustes: { [exerciseId]: { [campo]: 'texto' } },   // "Meu ajuste" (opcional)
     created,
   }],
   sessions: [{                // treinos concluídos
@@ -211,13 +226,15 @@ S = {
   custom: { [exerciseId]: { name, detail, type, sets, min, max } },  // exercícios criados pelo usuário
 }
 
-PlanEntry = { id, sets, min, max }
+PlanEntry = { id, sets, min, max, minutes? }   // minutes: só no cardio
 Item = {
   id, name, type: 'reps'|'time'|'warmup', min, max, easy,   // easy = "Sobrou fôlego / boa técnica"
   sets: [{ load, reps, done }],   // reps guarda segundos quando type = 'time'; '' = vazio
   // só no rascunho: detail, minutes, prev, up, newRange, swapped
 }
 ```
+
+Antes da primeira abertura com o mapa da academia, o app guarda uma cópia dos dados (sem fotos) em `localStorage['treino.v1.copia']`. Ela é feita uma única vez e não é usada pelo app: serve para recuperação manual.
 
 O backup exportado é esse mesmo objeto (sem `drafts`). A importação mescla: perfis com o mesmo `id` são substituídos e treinos com `id` novo são acrescentados.
 
@@ -263,12 +280,27 @@ v.querySelectorAll('[data-k]').forEach(el => Anim.mount(el, el.dataset.k, { view
 
 ---
 
+## Academia em 3D
+
+**Coordenadas:** metros, com `x` = lado, `y` = altura e `z` = frente do aparelho. São as mesmas em `modelos.js`, `movimentos.js` e nos pontos de `guia.js`.
+
+- **Partes móveis:** em `modelos.js`, `k.g('nome', eixo, fn)` cria uma peça que gira ou desliza (banco, braço, barra, plataforma). O mapa mostra tudo parado.
+- **Movimento:** em `movimentos.js`, cada exercício diz onde ficam quadril, mãos e pés (`pose`) e como as peças acompanham (`partes`). Cotovelos e joelhos são calculados, então os membros não esticam. `calc` ajusta banco e amplitude à altura da pessoa.
+- **Sem WebGL ou enquanto carrega:** aparece a animação simples do `anim.js`.
+- **Posições:** vieram de fotos e são aproximadas. Para corrigir, edite `x`, `z` e `rot` em `academia.json`.
+- **A conferir na academia:** leg press (visto só em parte nas fotos). Os itens com `confirmar` em `guia.js` aparecem para o usuário.
+
+As fotos originais ficam em `/fotos/`, fora do Git: são pesadas e podem mostrar pessoas. O app não usa nenhuma delas.
+
+---
+
 ## Como fazer mudanças comuns
 
 **Adicionar um exercício**
 1. Em `app.js`, inclua no `CAT` (nome, detalhe, `type`, `sets`, `min`, `max`) e no `INFO` (músculos e três dicas).
 2. Em `anim.js`, crie a animação com a **mesma chave**. Sem animação, aparece um halter genérico.
-3. Para ele entrar num plano: acrescente em `BASE_A`/`BASE_B` (plano sugerido a perfis novos) ou em `VARY` (troca numa fase). Perfis existentes podem adicioná-lo pelo editor do plano, no Perfil.
+3. Se usar um aparelho da academia, inclua a mesma chave em `GUIA` e `CURTO` (`guia.js`) e em `academia/movimentos.js`.
+4. Para ele entrar num plano: acrescente em `BASE_A`/`BASE_B` (plano sugerido a perfis novos) ou em `VARY` (troca numa fase). Perfis existentes podem adicioná-lo pelo editor do plano, no Perfil.
 
 **Mudar as fases ou as trocas**
 - Faixas e duração das fases: `PHASES`, e as regras de séries e repetições em `phaseEntry()`.
