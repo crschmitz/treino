@@ -1,6 +1,6 @@
 /* Service worker: guarda o app no celular para funcionar sem internet.
  * Mude VERSION a cada atualização: o celular baixa tudo de novo e troca de versão sozinho. */
-const VERSION = 'treino-v9';
+const VERSION = 'treino-v10';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'anim.js', 'guia.js', 'academia3d.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
   'academia/three.min.js', 'academia/modelos.js', 'academia/movimentos.js', 'academia/academia.json'];

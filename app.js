@@ -751,7 +751,7 @@ function viewProfile() {
   <div class="card">
     <button class="btn full" data-act="switch">Trocar de pessoa</button>
     <button class="btn danger full" style="margin-top:8px" data-act="delProfile">Excluir perfil de ${esc(firstName(p.name))}</button>
-    <p class="muted small" style="margin-top:10px">Treino A/B · v9 · funciona sem internet</p>
+    <p class="muted small" style="margin-top:10px">Treino A/B · v10 · funciona sem internet</p>
   </div>`;
 }
 
