@@ -3,6 +3,7 @@
  *   Academia3D.maquina(el, exercicio, { altura, passos }) → { setView, setSpeed, toggle, marcas }
  *   Academia3D.aparelho(el, id) → { mostra(id) } (só o aparelho, girando)
  *   Academia3D.mapa(el, { itens, sel, aoTocar, porta, mini }) → { focar, tudo } (mini: visto de cima, só o caminho até sel)
+ *   Academia3D.miniatura(el, exercicio, { altura }) → boneco pequeno na máquina real, sem toque (as listas de exercícios)
  * Os dois devolvem uma Promise, que falha se o aparelho não tiver WebGL (o app mostra a animação simples). */
 window.Academia3D = (() => {
   'use strict';
@@ -24,17 +25,26 @@ window.Academia3D = (() => {
   const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 
   /* ---------- palco: tela, câmera, toque e laço (comum aos dois) ---------- */
-  function palco(el, { sombra = 1024 } = {}) {
-    el.innerHTML = '<canvas aria-hidden="true"></canvas><div class="pinos"></div>'; el.classList.add('palco3d');
-    const cv = el.firstChild, pinos = el.lastChild;
+  const renderizador = (cv) => {
     const r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
+    return r;
+  };
+  // mini: palco sem tela própria, desenhado pelo renderizador único das miniaturas (veja miniatura)
+  function palco(el, { sombra = 1024, mini = false } = {}) {
+    let cv = null, pinos = null;
+    if (!mini) { el.innerHTML = '<canvas aria-hidden="true"></canvas><div class="pinos"></div>'; el.classList.add('palco3d'); cv = el.firstChild; pinos = el.lastChild; }
+    const r = mini ? rMini() : renderizador(cv);
     const cena = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, .05, 150);
     cena.add(new T.HemisphereLight(0xffffff, 0x8fa0ad, 2));
     const sol = new T.DirectionalLight(0xfff1d8, 2.4); sol.castShadow = true; sol.shadow.mapSize.set(sombra, sombra); sol.shadow.bias = -.0006; sol.shadow.normalBias = .02; cena.add(sol, sol.target);
     const p = { el, cv, r, cena, cam, sol, V: { x: 0, y: 1, z: 0, th: 0, ph: 1.2, r: 4 }, G: {}, sujo: true, rotulos: [], antes: null, vivo: true };
     p.irJa = () => { Object.assign(p.V, p.G); p.sujo = true; };
-    p.poeRotulos = (L) => { pinos.innerHTML = L.map((q) => `<div class="${q.cls}"></div>`).join(''); p.rotulos = L.map((q, i) => { const e = pinos.children[i]; e.textContent = q.txt; return { ...q, el: e }; }); p.sujo = true; };
+    p.poeRotulos = (L) => { if (mini) return; pinos.innerHTML = L.map((q) => `<div class="${q.cls}"></div>`).join(''); p.rotulos = L.map((q, i) => { const e = pinos.children[i]; e.textContent = q.txt; return { ...q, el: e }; }); p.sujo = true; };
+    if (mini) {
+      p.quadro = (dt) => { const { V, G } = p; for (const k in G) V[k] = G[k]; if (p.antes) p.antes(dt); const s = Math.sin(V.ph); p.cam.position.set(V.x + V.r * s * Math.sin(V.th), V.y + V.r * Math.cos(V.ph), V.z + V.r * s * Math.cos(V.th)); p.cam.lookAt(V.x, V.y, V.z); r.render(cena, cam); };
+      p.inicia = p.irJa; p.fim = () => {}; return p;
+    }
     const mede = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); p.sujo = true; if (p.aoMedir) p.aoMedir(); };
     const ro = new ResizeObserver(mede); ro.observe(el);
     const v3 = new T.Vector3(); let ant = 0;
@@ -139,7 +149,7 @@ window.Academia3D = (() => {
   async function maquina(el, ex, opts = {}) {
     await carrega();
     const { M, corpo } = window.MOVIMENTOS, d = M[ex]; if (!d) throw new Error('Sem movimento para ' + ex);
-    const b = corpo(lim((+opts.altura || 172) / 100, 1.4, 2.05)), calc = d.calc ? d.calc(b) : null, p = palco(el);
+    const b = corpo(lim((+opts.altura || 172) / 100, 1.4, 2.05)), calc = d.calc ? d.calc(b) : null, p = palco(el, opts.mini ? { mini: true, sombra: 512 } : {});
     const { kit, P, mat } = window.MODELOS, info = D.equipamentos.find((e) => e.id === d.maq);
     const chao = new T.Mesh(new T.CircleGeometry(2.6, 48), mat(0x3f6a83, .9, 0)); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; p.cena.add(chao);
     const mq = new T.Group(); window.MODELOS.M[info.tipo](kit(mq)); if (d.posMaq) mq.position.set(-d.posMaq[0], d.posMaq[1], d.posMaq[2]); if (d.giroMaq) mq.rotation.y = d.giroMaq * Math.PI / 180; p.cena.add(mq);
@@ -164,10 +174,11 @@ window.Academia3D = (() => {
     poe(); const f0 = p.pose.q.f, al = d.alvo, vista = (n) => (f0 < 0 ? Math.PI : 0) + (ANG[n] ?? ANG['34']);
     // na vista de frente/lado a câmera fica na altura do peito; em cima, quase no teto
     const PH = { frente: 1.35, lado: 1.4, direita: 1.4, tras: 1.3, cima: .45 }; Object.assign(p.G, { x: -al[0], y: al[1], z: al[2], th: vista(d.vista), ph: PH[d.vista] || 1.22, r: d.r });
-    const r0 = () => d.r * (p.cam.aspect < 1.3 ? Math.max(1.12, 1.25 / p.cam.aspect) : 1); p.aoMedir = () => { if (!p.medido) { p.medido = 1; p.G.r = r0(); p.irJa(); } };
+    const r0 = () => d.r * (opts.mini ? .8 : 1) * (p.cam.aspect < 1.3 ? Math.max(1.12, 1.25 / p.cam.aspect) : 1); p.aoMedir = () => { if (!p.medido) { p.medido = 1; p.G.r = r0(); p.irJa(); } };
     p.sol.position.set(2.5, 5, 3.5); p.sol.target.position.set(0, .5, 0); Object.assign(p.sol.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: .5, far: 12 });
     // números amarelos: onde mexer em cada passo da regulagem
     mq.updateMatrixWorld(true); const marcas = (on) => p.poeRotulos(on ? (opts.passos || []).map((s, i) => ({ s, i })).filter((x) => x.s[1]).map(({ s, i }) => ({ cls: 'pm', txt: i + 1, p: pv(s[1]).applyMatrix4(mq.matrixWorld).toArray() })) : []);
+    if (opts.mini) { p.inicia(); return { p }; }
     p.gestos({ rMin: 1.5, rMax: 7 }); p.inicia(); marcas(true);
     return { setView(n) { const a = n === '34' ? d.vista.includes('34') ? d.vista : '34' : n === 'cima' ? '34' : n === 'lado' && d.vista[2] ? 'direita' : n; let th = vista(a); while (th - p.V.th > Math.PI) th -= 2 * Math.PI; while (th - p.V.th < -Math.PI) th += 2 * Math.PI; Object.assign(p.G, { th, ph: PH[n] || 1.22, r: r0() }); }, setSpeed(s) { vel = s; }, toggle() { pausa = !pausa; return pausa; }, marcas, fase(u) { pausa = true; t = u * sobe; poe(); p.sujo = true; }, tempo(x) { pausa = true; t = x; poe(); p.sujo = true; }, p };
   }
@@ -254,5 +265,34 @@ window.Academia3D = (() => {
     return { focar, tudo, marcar(id) { sel = id; marca(); }, solta(on) { p.fixa(!on); tudo(!on); }, info: (id) => (eq[id] ? eq[id].d : null), p };
   }
 
-  return { carrega, maquina, aparelho, mapa };
+  /* ---------- miniaturas: um renderizador só para todas (o celular aguenta poucas telas WebGL) ----------
+   * Cada exercício monta a cena uma vez e fica guardado: quando a tela é redesenhada (a cada ✓, por exemplo),
+   * a mesma tela 2D volta para o lugar, sem montar nada de novo. Só desenha o que está visível, a uns 20 quadros/s. */
+  let RM = null; const MINIS = new Map(), vis = new WeakMap(); let io = null, rodando = false, ult = 0;
+  function rMini() { return RM ||= renderizador(document.createElement('canvas')); }
+  const coberto = () => { const m = document.getElementById('modal'); return !!m && !m.classList.contains('hidden'); }; // a janela do exercício cobre as listas
+  function lacoMini(now) {
+    requestAnimationFrame(lacoMini);
+    if (document.hidden || coberto() || now - ult < 48) return; const dt = ult ? Math.min(.1, (now - ult) / 1000) : .05; ult = now;
+    const pr = RM.getPixelRatio(), tam = new T.Vector2();
+    for (const m of MINIS.values()) {
+      if (!m.p) continue; const telas = [...m.telas].filter((c) => c.isConnected && vis.get(c) !== false && c.clientWidth); if (!telas.length || (calmo && telas.every((c) => c.ok))) continue;
+      const w = telas[0].clientWidth, h = telas[0].clientHeight; RM.getSize(tam); if (tam.x !== w || tam.y !== h) RM.setSize(w, h, false);
+      if (m.w !== w || m.h !== h) { m.w = w; m.h = h; m.p.cam.aspect = w / h; m.p.cam.updateProjectionMatrix(); m.p.medido = 0; if (m.p.aoMedir) m.p.aoMedir(); }
+      m.p.quadro(dt);
+      for (const c of telas) { const W = Math.round(c.clientWidth * pr), H = Math.round(c.clientHeight * pr); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const x = c.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(RM.domElement, 0, 0, W, H); c.ok = true; }
+    }
+  }
+  async function miniatura(el, ex, { altura } = {}) {
+    await carrega(); if (!window.MOVIMENTOS.M[ex]) throw new Error('Sem movimento para ' + ex);
+    const k = ex + '|' + Math.round(+altura || 172);
+    if (!MINIS.has(k)) { const m = { p: null, telas: new Set() }; MINIS.set(k, m); m.pronto = maquina(null, ex, { altura, mini: true }).then((c) => { m.p = c.p; }, (e) => { MINIS.delete(k); throw e; }); }
+    const m = MINIS.get(k); await m.pronto; if (!el.isConnected) return;
+    let cv = [...m.telas].find((c) => !c.isConnected);
+    if (!cv) { cv = document.createElement('canvas'); cv.className = 'mini3d'; cv.setAttribute('aria-hidden', 'true'); m.telas.add(cv); (io ||= new IntersectionObserver((es) => es.forEach((e) => vis.set(e.target, e.isIntersecting)), { rootMargin: '80px' })).observe(cv); }
+    el.replaceChildren(cv);
+    if (!rodando) { rodando = true; requestAnimationFrame(lacoMini); }
+  }
+
+  return { carrega, maquina, aparelho, mapa, miniatura };
 })();

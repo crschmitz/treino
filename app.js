@@ -336,10 +336,17 @@ $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') clos
 let toastT = 0;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 2600); }
 
-function mountAnims(root) { root.querySelectorAll('[data-anim]').forEach((el) => window.Anim.mount(el, el.dataset.anim)); }
+// figuras pequenas: o mesmo boneco 3D da janela do exercício. A animação simples (anim.js) só aparece se o 3D falhar.
+function mountAnims(root) {
+  root.querySelectorAll('[data-anim]').forEach((el) => {
+    const ex = el.dataset.ex;
+    if (!ex || !CAT[ex] || !window.Academia3D) { window.Anim.mount(el, el.dataset.anim); return; }
+    Academia3D.miniatura(el, ex, { altura: prof()?.height }).catch((e) => { console.warn(e); if (el.isConnected) window.Anim.mount(el, el.dataset.anim); });
+  });
+}
 function visual(id, cls = 'thumb') {
   const ph = S.photos[id];
-  return ph ? `<img src="${ph}" alt="">` : `<div data-anim="${animKey(id)}" style="width:100%;height:100%"></div>`;
+  return ph ? `<img src="${ph}" alt="">` : `<div data-anim="${animKey(id)}" data-ex="${esc(id)}" style="width:100%;height:100%"></div>`;
 }
 
 /* ---------- sessão em andamento ---------- */
@@ -743,7 +750,7 @@ function viewProfile() {
   <div class="card">
     <button class="btn full" data-act="switch">Trocar de pessoa</button>
     <button class="btn danger full" style="margin-top:8px" data-act="delProfile">Excluir perfil de ${esc(firstName(p.name))}</button>
-    <p class="muted small" style="margin-top:10px">Treino A/B · v7 · funciona sem internet</p>
+    <p class="muted small" style="margin-top:10px">Treino A/B · v8 · funciona sem internet</p>
   </div>`;
 }
 
@@ -857,12 +864,13 @@ function zoomModal(id) {
 function zoomMonta(id) {
   const g = guideOf(id), m = $('#modal'), box = $('#z3d', m), msg = $('#z3dMsg', m), mp = $('#zMapa', m);
   // mostra a animação simples na hora e troca pela máquina real quando o 3D terminar de carregar
-  box.innerHTML = '<div class="cheio"></div>'; zoomCtl = window.Anim.mount(box.firstChild, animKey(id), { interactive: true });
-  if (!g) return;
-  const el = document.createElement('div'); el.className = 'cheio'; const simples = box.firstChild;
-  Academia3D.carrega().then(() => { if (!simples.isConnected) return null; simples.replaceWith(el); return Academia3D.maquina(el, id, { altura: prof()?.height, passos: g.passos, aviso: (t) => { msg.textContent = t; } }); })
+  // abre direto no 3D; a animação simples só entra se o 3D falhar (ou para exercício sem aparelho da academia)
+  const simples = () => { box.innerHTML = '<div class="cheio"></div>'; zoomCtl = window.Anim.mount(box.firstChild, animKey(id), { interactive: true }); };
+  zoomCtl = null; if (!g) { simples(); return; }
+  const el = document.createElement('div'); el.className = 'cheio'; box.innerHTML = '<p class="espera">Abrindo…</p>';
+  Academia3D.carrega().then(() => { if (!box.isConnected) return null; box.replaceChildren(el); return Academia3D.maquina(el, id, { altura: prof()?.height, passos: g.passos, aviso: (t) => { msg.textContent = t; } }); })
     .then((c) => { if (!c || !el.isConnected) return; zoomCtl = c; if ($('[data-act="zSlow"].on', m)) c.setSpeed(0.35); if ($('[data-act="zPause"].on', m)) c.toggle(); })
-    .catch((e) => { console.warn(e); if (el.isConnected) el.replaceWith(simples); })
+    .catch((e) => { console.warn(e); if (box.isConnected) simples(); })
     .then(() => (mp.isConnected ? Academia3D.mapa(mp, { itens: [g.m], sel: g.m, porta: true, mini: true }) : null))
     .catch((e) => { console.warn(e); mp.parentNode.remove(); });
 }
@@ -1073,6 +1081,8 @@ document.addEventListener('change', (e) => {
 if (S.active && !prof()) S.active = null;
 if (draft()) UI.tab = 'workout';
 render();
+// deixa o 3D pronto em segundo plano, para a janela do exercício abrir sem espera
+setTimeout(() => window.Academia3D && Academia3D.carrega().catch(() => {}), 800);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

@@ -223,3 +223,4 @@ body.timer-on { padding-bottom: 260px; }
 .pn.on { background: var(--acc); outline: 3px solid #fff; z-index: 1; } .maqs.um { grid-template-columns: 1fr; } .maqs button.hoje { border-color: var(--acc); }
 @media (min-height: 700px) { .tela { gap: 8px; } .zl, .zonde, .zcuid { font-size: 16px; } .ztopo h2 { font-size: 20px; } .zl .passos { gap: 4px; } .zmapa { flex-basis: 100px; } }
 #zMais { padding: 4px 0 20px; border-top: 1px solid var(--line); } #zMais h3 { margin: 14px 0 4px; }
+.mini3d { width: 100%; height: 100%; display: block; }

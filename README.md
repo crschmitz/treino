@@ -148,7 +148,7 @@ Funciona em qualquer hospedagem estática com HTTPS (Netlify, Cloudflare Pages e
 | `app.js` | Toda a lógica e as telas: catálogo de exercícios, fases, estado e persistência, timer, montagem das telas, eventos, backup. |
 | `anim.js` | Motor de animação 3D (câmera, primitivas, poses, render em SVG) e a definição de cada exercício. Expõe `window.Anim`. |
 | `guia.js` | Onde fica cada aparelho (`MAQ`) e como regular para cada exercício (`GUIA`). `PERTO` e `CURTO` são as versões curtas, que cabem numa tela. |
-| `academia3d.js` | Mapa 3D e boneco na máquina real (WebGL). Expõe `window.Academia3D`. |
+| `academia3d.js` | Mapa 3D e boneco na máquina real (WebGL). Expõe `window.Academia3D`. As figuras pequenas das listas (`miniatura`) usam um único renderizador WebGL para todas e guardam cada cena montada; a animação simples de `anim.js` só aparece se o 3D falhar. |
 | `academia/` | Dados do mapa: `academia.json` (salas e posições), `modelos.js` (aparelhos), `movimentos.js` (poses por exercício) e `three.min.js`. |
 | `app.css` | Tema escuro, layout mobile-first e componentes. |
 | `sw.js` | Service worker: cache para uso offline e atualização. |
