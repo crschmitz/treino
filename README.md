@@ -39,6 +39,7 @@ Feito em HTML, CSS e JavaScript puros: sem framework, sem build e sem servidor p
 - Ao marcar ✓, começa um timer de descanso (60, 75 ou 90 s, mais +15 s), com apito e vibração no fim.
 - A prancha tem cronômetro próprio, que apita ao atingir o mínimo e o máximo da meta.
 - O treino em andamento fica salvo: dá para sair, navegar pelo app e continuar depois.
+- **Trocar** um exercício por outro (botão ⇄ no card do treino ou no editor do plano): sugere exercícios da mesma região (`GRUPOS` em `app.js`), com a figura 3D. No treino, a troca vale só para aquele dia ou para sempre (no plano). O aquecimento pode virar cardio com tempo escolhido (esteira, bicicleta ou elíptico, de 5 a 40 min).
 - A tela fica acesa durante o treino (Wake Lock API).
 
 **Regra do 15 (progressão de carga)**

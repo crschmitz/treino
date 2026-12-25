@@ -270,13 +270,14 @@ window.Academia3D = (() => {
    * a mesma tela 2D volta para o lugar, sem montar nada de novo. Só desenha o que está visível, a uns 20 quadros/s. */
   let RM = null; const MINIS = new Map(), vis = new WeakMap(); let io = null, rodando = false, ult = 0;
   function rMini() { return RM ||= renderizador(document.createElement('canvas')); }
-  const coberto = () => { const m = document.getElementById('modal'); return !!m && !m.classList.contains('hidden'); }; // a janela do exercício cobre as listas
+  // com uma janela aberta, só desenha as figuras que estão dentro dela (as de baixo ficam cobertas)
+  const janela = () => { const m = document.getElementById('modal'); return m && !m.classList.contains('hidden') ? m : null; };
   function lacoMini(now) {
     requestAnimationFrame(lacoMini);
-    if (document.hidden || coberto() || now - ult < 48) return; const dt = ult ? Math.min(.1, (now - ult) / 1000) : .05; ult = now;
+    if (document.hidden || now - ult < 48) return; const jan = janela(); const dt = ult ? Math.min(.1, (now - ult) / 1000) : .05; ult = now;
     const pr = RM.getPixelRatio(), tam = new T.Vector2();
     for (const m of MINIS.values()) {
-      if (!m.p) continue; const telas = [...m.telas].filter((c) => c.isConnected && vis.get(c) !== false && c.clientWidth); if (!telas.length || (calmo && telas.every((c) => c.ok))) continue;
+      if (!m.p) continue; const telas = [...m.telas].filter((c) => c.isConnected && (!jan || jan.contains(c)) && vis.get(c) !== false && c.clientWidth); if (!telas.length || (calmo && telas.every((c) => c.ok))) continue;
       const w = telas[0].clientWidth, h = telas[0].clientHeight; RM.getSize(tam); if (tam.x !== w || tam.y !== h) RM.setSize(w, h, false);
       if (m.w !== w || m.h !== h) { m.w = w; m.h = h; m.p.cam.aspect = w / h; m.p.cam.updateProjectionMatrix(); m.p.medido = 0; if (m.p.aoMedir) m.p.aoMedir(); }
       m.p.quadro(dt);

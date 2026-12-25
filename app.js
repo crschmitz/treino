@@ -145,9 +145,9 @@ const VARY = {
 const CORE = ['abdominal', 'elevPernas', 'bicicleta', 'deadbug', 'sentar', 'panturrilha'];
 const MAIN = ['supino', 'puxada', 'legA', 'legB', 'remada', 'desenv'];
 const phaseOf = (week) => PHASES.find((f) => week >= f.from && week <= f.to) || PHASES[PHASES.length - 1];
-function phaseEntry(p, pe0, phase) {
+function phaseEntry(p, pe0, phase, semVariar = false) {
   let id = pe0.id;
-  if (p.vary !== false && VARY[phase.n] && VARY[phase.n][id]) id = VARY[phase.n][id];
+  if (!semVariar && p.vary !== false && VARY[phase.n] && VARY[phase.n][id]) id = VARY[phase.n][id];
   const def = exDef(id), swapped = id !== pe0.id;
   let r = swapped ? { sets: def.sets, min: def.min, max: def.max } : { sets: pe0.sets, min: pe0.min, max: pe0.max };
   if (p.auto !== false && phase.n > 1 && def.type !== 'warmup' && CAT[id]) {
@@ -356,8 +356,11 @@ function buildDraft(p, w) {
   const phase = phaseOf(weekOfDay(p, today()));
   return {
     id: uid(), workout: w, start: Date.now(), phase: phase.n,
-    items: p.plan[w].map((pe0) => {
-      const pe = phaseEntry(p, pe0, phase);
+    items: p.plan[w].map((pe0, k) => ({ ...draftItem(p, phaseEntry(p, pe0, phase)), pj: k, from: pe0.id })),
+  };
+}
+// um exercício do treino em andamento, já com a carga e as repetições da última vez
+function draftItem(p, pe) {
       const def = exDef(pe.id), last = lastItem(p.id, pe.id);
       const n = pe.sets || def.sets || 3, sets = [];
       for (let i = 0; i < n; i++) {
@@ -371,8 +374,6 @@ function buildDraft(p, w) {
         up: earnedUp(last && last.it),
         newRange: !!(last && def.type !== 'warmup' && +last.it.max > +pe.max), swapped: pe.swapped,
       };
-    }),
-  };
 }
 
 function startWorkout(w) {
@@ -534,7 +535,7 @@ function viewWorkout() {
         <button class="thumb" data-act="zoom" data-i="${i}" aria-label="Ver animação">${visual(it.id)}</button>
         <div class="ex-title"><h3>${i + 1}. ${esc(it.name)}</h3>${it.detail ? `<p class="muted small">${esc(it.detail)}</p>` : ''}<p class="target">${tgt}${allDone ? ' · ✓ feito' : ''}</p></div>
       </div>
-      ${it.swapped && !it.prev ? '<div class="warn" style="color:#bae6fd;background:#0c2433;border-color:#155e75">Exercício novo nesta fase: toque na figura para ver como fazer. Comece leve para achar a carga.</div>' : ''}${upTxt}${it.newRange && !it.up ? `<div class="warn">Nova fase: agora a faixa é ${it.min}–${it.max}${it.type === 'time' ? ' s' : ''}. Aumente a carga para chegar no máximo a ${it.max} repetições com 2–3 de reserva.</div>` : ''}${prevTxt(it)}${gymRow(it.id)}
+      ${it.swapped && !it.prev ? '<div class="warn" style="color:#bae6fd;background:#0c2433;border-color:#155e75">Exercício novo nesta fase: toque na figura para ver como fazer. Comece leve para achar a carga.</div>' : ''}${upTxt}${it.newRange && !it.up ? `<div class="warn">Nova fase: agora a faixa é ${it.min}–${it.max}${it.type === 'time' ? ' s' : ''}. Aumente a carga para chegar no máximo a ${it.max} repetições com 2–3 de reserva.</div>` : ''}${prevTxt(it)}<div class="exbtns">${gymRow(it.id)}<button class="troca" data-act="swap" data-i="${i}" aria-label="Trocar este exercício">⇄ Trocar</button></div>
       <div class="sets">
         ${it.type === 'reps' ? '<div class="sets-h"><span>#</span><span>Carga (kg)</span><span>Repetições</span><span>✓</span></div>' : ''}
         ${it.type === 'time' ? '<div class="sets-h" style="grid-template-columns:22px 1fr 52px 52px"><span>#</span><span>Segundos</span><span>⏱</span><span>✓</span></div>' : ''}
@@ -699,7 +700,7 @@ function viewProfile() {
     const nums = d.type === 'warmup' && d.minutes ? `<input inputmode="numeric" data-pf="minutes" data-j="${j}" value="${pe.minutes || d.minutes}"> min`
       : d.type === 'warmup' ? `<input inputmode="numeric" data-pf="sets" data-j="${j}" value="${pe.sets}"> séries leves`
       : `<input inputmode="numeric" data-pf="sets" data-j="${j}" value="${pe.sets}"> × <input inputmode="numeric" data-pf="min" data-j="${j}" value="${pe.min}"> a <input inputmode="numeric" data-pf="max" data-j="${j}" value="${pe.max}">${d.type === 'time' ? ' s' : ''}`;
-    return `<div class="pl"><div><b>${j + 1}. ${esc(d.name)}</b><div class="nums">${nums}</div></div>
+    return `<div class="pl"><b>${j + 1}. ${esc(d.name)}</b><button class="plt" data-act="swapPl" data-j="${j}" aria-label="Trocar por outro exercício">⇄ Trocar</button><div class="nums">${nums}</div>
       <div class="ord"><button data-act="mv" data-j="${j}" data-d="-1" aria-label="Subir">↑</button><button data-act="mv" data-j="${j}" data-d="1" aria-label="Descer">↓</button><button data-act="rm" data-j="${j}" aria-label="Remover">✕</button></div></div>`;
   }).join('');
   return `
@@ -750,7 +751,7 @@ function viewProfile() {
   <div class="card">
     <button class="btn full" data-act="switch">Trocar de pessoa</button>
     <button class="btn danger full" style="margin-top:8px" data-act="delProfile">Excluir perfil de ${esc(firstName(p.name))}</button>
-    <p class="muted small" style="margin-top:10px">Treino A/B · v8 · funciona sem internet</p>
+    <p class="muted small" style="margin-top:10px">Treino A/B · v9 · funciona sem internet</p>
   </div>`;
 }
 
@@ -842,11 +843,11 @@ const ajOf = (p, id) => (p.ajustes && p.ajustes[ajKey(id)]) || {};
 const ajTxt = (p, id) => Object.entries(ajOf(p, id)).map(([k, v]) => `${k}: ${v}`).join(' · ');
 function gymRow(id) {
   if (!guideOf(id)) return ''; const t = ajTxt(prof(), id);
-  return `${t ? `<button class="aj" data-act="gymEx" data-id="${id}">⚙ ${esc(t)}</button>` : ''}<button class="como" data-act="gymEx" data-id="${id}">▶ Como fazer, regular e onde fica</button>`;
+  return `${t ? `<button class="aj" data-act="gymEx" data-id="${id}">⚙ ${esc(t)}</button>` : ''}<button class="como" data-act="gymEx" data-id="${id}">▶ Como fazer e onde fica</button>`;
 }
 
 /* janela do exercício: tudo numa tela só, sem rolar (o boneco encolhe ou cresce com a tela). O texto completo fica em "Mais". */
-let zoomCtl = null;
+let zoomCtl = null, zoomMapa = null;
 const VISTAS = [['34', '3/4'], ['lado', 'Lado'], ['frente', 'Frente'], ['tras', 'Trás'], ['cima', 'Cima']];
 function zoomModal(id) {
   const def = exDef(id), g = guideOf(id), c = CURTO[id], info = INFO[id], p = prof(), aj = ajOf(p, id), fazer = c ? c.f : info ? info[1] : [];
@@ -863,15 +864,15 @@ function zoomModal(id) {
 }
 function zoomMonta(id) {
   const g = guideOf(id), m = $('#modal'), box = $('#z3d', m), msg = $('#z3dMsg', m), mp = $('#zMapa', m);
-  // mostra a animação simples na hora e troca pela máquina real quando o 3D terminar de carregar
   // abre direto no 3D; a animação simples só entra se o 3D falhar (ou para exercício sem aparelho da academia)
   const simples = () => { box.innerHTML = '<div class="cheio"></div>'; zoomCtl = window.Anim.mount(box.firstChild, animKey(id), { interactive: true }); };
-  zoomCtl = null; if (!g) { simples(); return; }
+  zoomCtl = zoomMapa = null; if (!g) { simples(); return; }
   const el = document.createElement('div'); el.className = 'cheio'; box.innerHTML = '<p class="espera">Abrindo…</p>';
   Academia3D.carrega().then(() => { if (!box.isConnected) return null; box.replaceChildren(el); return Academia3D.maquina(el, id, { altura: prof()?.height, passos: g.passos, aviso: (t) => { msg.textContent = t; } }); })
     .then((c) => { if (!c || !el.isConnected) return; zoomCtl = c; if ($('[data-act="zSlow"].on', m)) c.setSpeed(0.35); if ($('[data-act="zPause"].on', m)) c.toggle(); })
     .catch((e) => { console.warn(e); if (box.isConnected) simples(); })
     .then(() => (mp.isConnected ? Academia3D.mapa(mp, { itens: [g.m], sel: g.m, porta: true, mini: true }) : null))
+    .then((c) => { if (!c || !mp.isConnected) return; zoomMapa = c; if (mp.closest('.zvis').classList.contains('grande')) c.solta(true); })
     .catch((e) => { console.warn(e); mp.parentNode.remove(); });
 }
 function zoomMais(id) {
@@ -922,6 +923,66 @@ function gymMostra(id0, k) {
   const hoje = its.map((it) => it.id), exs = Object.keys(GUIA).filter((x) => GUIA[x].m === id).sort((a, b) => (a === hoje[k] ? -2 : hoje.includes(a) ? -1 : 0) - (b === hoje[k] ? -2 : hoje.includes(b) ? -1 : 0));
   $('#gymInfo').innerHTML = m ? `<h3>${m.nome}</h3><p class="small">📍 ${m.onde}</p><div class="maqs ${exs.length < 2 ? 'um' : ''}" style="margin-top:8px">${exs.map((x) => `<button class="${hoje.includes(x) ? 'hoje' : ''}" data-act="gymEx" data-id="${x}">▶ ${esc(exDef(x).name)}</button>`).join('')}</div>`
     : e ? `<h3>${esc(e.nome)}</h3><p class="small">${esc(e.area)} · ${e.musculos.map(esc).join(', ')}</p><p class="small">Serve para: ${e.exercicios.map(esc).join(', ')}</p>` : '';
+}
+
+/* ---------- trocar um exercício por outro ---------- */
+// exercícios que trabalham a mesma região: viram as sugestões de troca (um exercício pode estar em mais de um grupo)
+const GRUPOS = [
+  ['Aquecimento e cardio', ['aqA', 'aqB', 'esteira', 'bike', 'eliptico']],
+  ['Peito', ['supino', 'voador', 'crucifixo']],
+  ['Costas', ['puxada', 'remada', 'crucifixoInv']],
+  ['Ombros', ['desenv', 'elevLateral', 'crucifixoInv']],
+  ['Coxas (frente)', ['legA', 'legB', 'extensora', 'afundo', 'goblet', 'sentar']],
+  ['Coxas (trás) e glúteos', ['flexora', 'stiff', 'legB', 'abdutora', 'adutora']],
+  ['Tríceps', ['triceps', 'tricepsFrances', 'tricepsTesta']],
+  ['Bíceps', ['rosca', 'roscaMartelo', 'roscaAlt', 'roscaScott']],
+  ['Abdômen', ['prancha', 'pranchaLateral', 'deadbug', 'abdominal', 'elevPernas', 'bicicleta']],
+  ['Panturrilha', ['panturrilha', 'sentar']],
+];
+const MINUTOS = [5, 10, 15, 20, 30, 40];
+const temMinutos = (id) => exDef(id).type === 'warmup' && !!exDef(id).minutes;
+function swapSugestoes(id, usados) {
+  const g = GRUPOS.filter(([, L]) => L.includes(id)), sug = [...new Set(g.flatMap(([, L]) => L))].filter((x) => x !== id && !usados.includes(x));
+  const outros = [...Object.keys(CAT), ...Object.keys(S.custom)].filter((x) => x !== id && !sug.includes(x) && !usados.includes(x));
+  return { titulo: g.map(([n]) => n).join(' · '), sug, outros };
+}
+// UI.sw = { src: 'draft' | 'plan', i (item do treino) ou j (linha do plano), w, sel, min }
+function swapModal() {
+  const sw = UI.sw, p = prof(), d = draft(), atual = sw.src === 'draft' ? d.items[sw.i] : p.plan[sw.w][sw.j];
+  const lista = sw.src === 'draft' ? d.items.map((x) => x.id) : p.plan[sw.w].map((x) => x.id), nome = exDef(atual.id).name;
+  if (sw.sel) {
+    const def = exDef(sw.sel), mins = temMinutos(sw.sel), noPlano = sw.src === 'draft' && p.plan[d.workout].some((pe, k) => k === atual.pj || pe.id === atual.from || pe.id === atual.id);
+    openModal(`<h2 style="padding-right:46px">⇄ ${esc(def.name)}</h2><p class="muted small">No lugar de: ${esc(nome)}</p>
+      <div class="swsel"><span class="thumb">${visual(sw.sel)}</span><p class="small">${esc(def.detail || '')}</p></div>
+      ${mins ? `<h3 style="margin-top:12px">Quanto tempo?</h3><div class="mins">${MINUTOS.map((m) => `<button class="chip ${sw.min === m ? 'on' : ''}" data-act="swMin" data-m="${m}">${m} min</button>`).join('')}</div>` : ''}
+      ${sw.src === 'draft'
+        ? `<button class="btn primary big" style="margin-top:14px" data-act="swGo" data-v="hoje">Trocar só neste treino</button>${noPlano ? `<button class="btn full" style="margin-top:8px" data-act="swGo" data-v="sempre">Trocar sempre (no meu plano)</button>` : ''}`
+        : `<button class="btn primary big" style="margin-top:14px" data-act="swGo" data-v="sempre">Trocar no plano ${sw.w}</button>`}
+      <button class="btn ghost full" style="margin-top:8px" data-act="swBack">← Escolher outro</button>
+      ${sw.src === 'draft' && atual.sets.some((x) => x.done) ? '<p class="muted small" style="margin-top:8px">As séries já marcadas deste exercício serão descartadas.</p>' : ''}`);
+    return;
+  }
+  const { titulo, sug, outros } = swapSugestoes(atual.id, lista);
+  const item = (x) => `<button class="plx" data-act="swPick" data-id="${esc(x)}"><span class="mini">${visual(x)}</span><span class="grow"><b>${esc(exDef(x).name)}</b><small>${esc(INFO[x] ? INFO[x][0] : exDef(x).detail || '')}</small></span><span class="muted">›</span></button>`;
+  openModal(`<h2 style="padding-right:46px">Trocar: ${esc(nome)}</h2>
+    ${sug.length ? `<h3 style="margin-top:10px">Sugestões${titulo ? ` <span class="muted small">(${esc(titulo)})</span>` : ''}</h3>${sug.map(item).join('')}` : '<p class="muted small">Sem sugestões para este exercício: escolha na lista abaixo.</p>'}
+    <h3 style="margin-top:14px">Outros exercícios</h3>
+    <div class="maqs">${outros.map((x) => `<button data-act="swPick" data-id="${esc(x)}">${esc(exDef(x).name)}</button>`).join('')}</div>
+    <p class="muted small" style="margin-top:10px">Na dúvida, toque na figura de um exercício no treino para ver como se faz antes de trocar.</p>`);
+}
+function swapAplica(modo) {
+  const sw = UI.sw, p = prof(), id = sw.sel, def = exDef(id), mins = temMinutos(id) ? sw.min || def.minutes : undefined;
+  const base = { id, sets: def.sets || 3, min: def.min, max: def.max, ...(mins ? { minutes: mins } : {}) };
+  let w = sw.w, j = sw.j;
+  if (sw.src === 'draft') {
+    const d = draft(), it = d.items[sw.i];
+    const pe = phaseEntry(p, base, phaseOf(weekOfDay(p, today())), true);
+    d.items[sw.i] = { ...draftItem(p, { ...pe, swapped: false, ...(mins ? { minutes: mins } : {}) }), pj: it.pj, from: it.from };
+    w = d.workout; j = p.plan[w].findIndex((x, k) => k === it.pj && x.id === it.from); if (j < 0) j = p.plan[w].findIndex((x) => x.id === it.from || x.id === it.id);
+  }
+  if (modo === 'sempre' && j >= 0) { p.plan[w][j] = base; if (sw.src === 'draft') draft().items[sw.i].from = id; }
+  save(); UI.sw = null; closeModal(); const y = window.scrollY; render(); window.scrollTo(0, y);
+  toast(modo === 'sempre' ? `Trocado no plano ${w}: ${def.name}` : `Trocado neste treino: ${def.name}`);
 }
 
 /* ---------- objetivo ---------- */
@@ -997,7 +1058,7 @@ document.addEventListener('click', (e) => {
     case 'warmTimer': Timer.start((d.items[i].minutes || 5) * 60, CARDIO.includes(d.items[i].id) ? 'Cardio' : 'Aquecimento'); break;
     case 'zoom': zoomModal(d.items[i].id); break;
     case 'zMais': { const m = $('#zMais'), on = m.classList.toggle('hidden'); b.setAttribute('aria-expanded', !on); b.textContent = on ? 'Mais' : 'Menos'; (on ? $('.tela') : m).scrollIntoView({ behavior: 'smooth' }); break; }
-    case 'zMapa': { const on = b.closest('.zvis').classList.toggle('grande'); b.firstChild.textContent = on ? 'Voltar ao boneco' : 'Ampliar'; b.setAttribute('aria-label', on ? 'Voltar ao boneco' : 'Aumentar o mapa'); break; }
+    case 'zMapa': { const on = b.closest('.zvis').classList.toggle('grande'); if (zoomMapa) requestAnimationFrame(() => zoomMapa.solta(on)); b.firstChild.textContent = on ? 'Voltar ao boneco' : 'Ampliar'; b.setAttribute('aria-label', on ? 'Voltar ao boneco' : 'Aumentar o mapa'); break; }
     case 'gymEx': zoomModal(b.dataset.id); break;
     case 'gymMaq': gymMostra(b.dataset.id, b.dataset.k == null ? null : +b.dataset.k); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
     case 'gymStep': { const r = gymItems().map((it) => guideOf(it.id)?.m), n = r.length; if (!r.some(Boolean)) break; let k = gymSel.k; do { k = (k + +b.dataset.v + n) % n; } while (!r[k]); gymMostra(r[k], k); break; }
@@ -1007,6 +1068,12 @@ document.addEventListener('click', (e) => {
     case 'goalOk': applyGoal(p, b.dataset.v); saveNow(); closeModal(); render(); toast('Plano atualizado. Vale a partir do próximo treino.'); break;
     case 'goalOnly': p.goal = b.dataset.v; saveNow(); closeModal(); render(); break;
     case 'zoomEx': zoomModal(b.dataset.id); break;
+    case 'swap': UI.sw = { src: 'draft', i: +b.dataset.i }; swapModal(); break;
+    case 'swapPl': UI.sw = { src: 'plan', w: UI.planTab, j: +b.dataset.j }; swapModal(); break;
+    case 'swPick': UI.sw.sel = b.dataset.id; UI.sw.min = exDef(b.dataset.id).minutes; swapModal(); $('#modal .modal-body').scrollTop = 0; break;
+    case 'swMin': UI.sw.min = +b.dataset.m; swapModal(); break;
+    case 'swBack': UI.sw.sel = null; swapModal(); break;
+    case 'swGo': swapAplica(b.dataset.v); break;
     case 'zView': { const n = (+b.dataset.n + 1) % VISTAS.length; b.dataset.n = n; b.lastChild.textContent = VISTAS[n][1]; zoomCtl && zoomCtl.setView(VISTAS[n][0]); break; }
     case 'zSlow': { const on = b.classList.toggle('on'); zoomCtl && zoomCtl.setSpeed(on ? 0.35 : 1); break; }
     case 'zPause': { const paused = zoomCtl && zoomCtl.toggle(); b.classList.toggle('on', !!paused); b.textContent = paused ? '▶' : '⏸'; b.setAttribute('aria-label', paused ? 'Continuar' : 'Pausar'); break; }

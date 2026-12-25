@@ -224,3 +224,10 @@ body.timer-on { padding-bottom: 260px; }
 @media (min-height: 700px) { .tela { gap: 8px; } .zl, .zonde, .zcuid { font-size: 16px; } .ztopo h2 { font-size: 20px; } .zl .passos { gap: 4px; } .zmapa { flex-basis: 100px; } }
 #zMais { padding: 4px 0 20px; border-top: 1px solid var(--line); } #zMais h3 { margin: 14px 0 4px; }
 .mini3d { width: 100%; height: 100%; display: block; }
+.exbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .exbtns .aj { flex-basis: 100%; margin-top: 0; } .exbtns .como { flex: 1; margin-top: 0; min-width: 0; }
+.troca { min-height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); font-size: 14px; font-weight: 700; flex: none; }
+.exbtns .troca:only-child { flex: 1; }
+.swsel { display: flex; gap: 12px; align-items: center; margin-top: 10px; } .swsel .thumb { display: block; }
+.mins { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; } .mins .chip { min-height: 44px; min-width: 76px; } .chip.on { background: var(--acc); color: #111; border-color: var(--acc); }
+.pl { row-gap: 8px; } .pl .nums input { width: 46px; }
+.pl .plt { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); font-size: 13px; font-weight: 700; white-space: nowrap; }
