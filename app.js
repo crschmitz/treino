@@ -751,7 +751,7 @@ function viewProfile() {
   <div class="card">
     <button class="btn full" data-act="switch">Trocar de pessoa</button>
     <button class="btn danger full" style="margin-top:8px" data-act="delProfile">Excluir perfil de ${esc(firstName(p.name))}</button>
-    <p class="muted small" style="margin-top:10px">Treino A/B · v10 · funciona sem internet</p>
+    <p class="muted small" style="margin-top:10px">Treino A/B · v11 · funciona sem internet</p>
   </div>`;
 }
 
@@ -941,7 +941,8 @@ const GRUPOS = [
 ];
 const MINUTOS = [5, 10, 15, 20, 30, 40];
 const temMinutos = (id) => exDef(id).type === 'warmup' && !!exDef(id).minutes;
-function swapSugestoes(id, usados) {
+function swapSugestoes(id, todos) {
+  const usados = todos.filter((x) => !CARDIO.includes(x)); // cardio pode repetir (ex.: esteira no aquecimento e no fim do treino)
   const g = GRUPOS.filter(([, L]) => L.includes(id)), sug = [...new Set(g.flatMap(([, L]) => L))].filter((x) => x !== id && !usados.includes(x));
   const outros = [...Object.keys(CAT), ...Object.keys(S.custom)].filter((x) => x !== id && !sug.includes(x) && !usados.includes(x));
   return { titulo: g.map(([n]) => n).join(' · '), sug, outros };
@@ -963,7 +964,8 @@ function swapModal() {
     return;
   }
   const { titulo, sug, outros } = swapSugestoes(atual.id, lista);
-  const item = (x) => `<button class="plx" data-act="swPick" data-id="${esc(x)}"><span class="mini">${visual(x)}</span><span class="grow"><b>${esc(exDef(x).name)}</b><small>${esc(INFO[x] ? INFO[x][0] : exDef(x).detail || '')}</small></span><span class="muted">›</span></button>`;
+  const ja = (x) => (lista.includes(x) ? ' · já está no treino' : '');
+  const item = (x) => `<button class="plx" data-act="swPick" data-id="${esc(x)}"><span class="mini">${visual(x)}</span><span class="grow"><b>${esc(exDef(x).name)}</b><small>${esc((INFO[x] ? INFO[x][0] : exDef(x).detail || '') + ja(x))}</small></span><span class="muted">›</span></button>`;
   openModal(`<h2 style="padding-right:46px">Trocar: ${esc(nome)}</h2>
     ${sug.length ? `<h3 style="margin-top:10px">Sugestões${titulo ? ` <span class="muted small">(${esc(titulo)})</span>` : ''}</h3>${sug.map(item).join('')}` : '<p class="muted small">Sem sugestões para este exercício: escolha na lista abaixo.</p>'}
     <h3 style="margin-top:14px">Outros exercícios</h3>
